@@ -3,10 +3,6 @@ package com.ibdev.bot.zara.projectmap;
 import org.w3c.dom.Element;
 import org.xml.sax.SAXException;
 
-import javax.xml.XMLConstants;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -111,16 +107,10 @@ public final class CoverageReport {
         return new TestTotals(run, failed, skipped);
     }
 
-    /**
-     * Parses one Surefire report with external entities disabled.
-     */
     private static Element parse(Path xml) throws IOException {
         try {
-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
-            DocumentBuilder builder = factory.newDocumentBuilder();
-            return builder.parse(xml.toFile()).getDocumentElement();
-        } catch (ParserConfigurationException | SAXException e) {
+            return MapText.documentBuilder().parse(xml.toFile()).getDocumentElement();
+        } catch (SAXException e) {
             throw new IOException("Unreadable Surefire report " + xml, e);
         }
     }

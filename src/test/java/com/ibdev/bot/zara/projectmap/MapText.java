@@ -1,5 +1,9 @@
 package com.ibdev.bot.zara.projectmap;
 
+import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -49,6 +53,20 @@ final class MapText {
             return packageName.substring(BASE_PACKAGE.length() + 1);
         }
         return packageName;
+    }
+
+    /**
+     * DOM builder with secure processing on, for the local XML the generators read
+     * (Surefire reports, the pom).
+     */
+    static DocumentBuilder documentBuilder() {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+            return factory.newDocumentBuilder();
+        } catch (ParserConfigurationException e) {
+            throw new IllegalStateException("No usable XML parser", e);
+        }
     }
 
     /**
