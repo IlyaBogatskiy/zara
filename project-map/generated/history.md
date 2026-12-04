@@ -4,6 +4,16 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 810dd6d 2026-12-05 Project map: build the staged snapshot, gate on the export test, cap Maven time, sync index after commit
+
+- A .githooks/post-commit
+- M .githooks/pre-commit
+- M CLAUDE.md
+- M project-map/README.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/test/java/com/ibdev/bot/zara/projectmap/ProjectMapExportTest.java
+
 ## 1a1dc62 2026-12-05 Project map: README, AGENTS.md, CLAUDE.md section
 
 - A AGENTS.md
