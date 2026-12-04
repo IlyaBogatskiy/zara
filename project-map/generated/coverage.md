@@ -4,7 +4,7 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 220 run, 0 failed, 0 skipped.
+Tests: 221 run, 0 failed, 0 skipped.
 
 ## Totals
 

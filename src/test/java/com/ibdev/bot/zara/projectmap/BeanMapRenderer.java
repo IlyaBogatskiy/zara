@@ -7,6 +7,7 @@ import java.util.SortedMap;
 import java.util.SortedSet;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -17,6 +18,8 @@ import java.util.stream.Collectors;
 final class BeanMapRenderer {
 
     private static final int OTHER_PACKAGE_SEGMENTS = 4;
+
+    private static final Pattern GENERATED_COUNTER = Pattern.compile("#\\d+$");
 
     private BeanMapRenderer() {
     }
@@ -103,12 +106,22 @@ final class BeanMapRenderer {
                 .toList();
     }
 
+    /**
+     * Edge lists with Spring's generated-name counters ({@code jpa.named-queries#1}) shown as {@code #n}:
+     * the counter follows registration order, which varies between runs, so printing it would churn
+     * the committed page without any code change.
+     */
     private static void appendEdges(StringBuilder md, String label, List<String> names) {
         if (names.isEmpty()) {
             return;
         }
         md.append("- ").append(label).append(": ")
-                .append(names.stream().map(n -> "`" + n + "`").collect(Collectors.joining(", ")))
+                .append(names.stream()
+                        .map(n -> GENERATED_COUNTER.matcher(n).replaceAll("#n"))
+                        .distinct()
+                        .sorted()
+                        .map(n -> "`" + n + "`")
+                        .collect(Collectors.joining(", ")))
                 .append('\n');
     }
 

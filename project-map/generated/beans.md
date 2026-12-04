@@ -180,14 +180,14 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 
 - Package: `storage.repo`
 - Type: `com.ibdev.bot.zara.storage.repo.ProductRepository`
-- Depends on: `jpa.ProductRepository.fragments#0`, `jpa.named-queries#0`, `jpaMappingContext`, `jpaSharedEM_entityManagerFactory`
+- Depends on: `jpa.ProductRepository.fragments#n`, `jpa.named-queries#n`, `jpaMappingContext`, `jpaSharedEM_entityManagerFactory`
 - Used by: `subscriptionService`
 
 ### subscriptionRepository
 
 - Package: `storage.repo`
 - Type: `com.ibdev.bot.zara.storage.repo.SubscriptionRepository`
-- Depends on: `jpa.SubscriptionRepository.fragments#0`, `jpa.named-queries#1`, `jpaMappingContext`, `jpaSharedEM_entityManagerFactory`
+- Depends on: `jpa.SubscriptionRepository.fragments#n`, `jpa.named-queries#n`, `jpaMappingContext`, `jpaSharedEM_entityManagerFactory`
 - Used by: `subscriptionService`
 
 ### adminCommandHandler

@@ -56,6 +56,23 @@ class BeanMapRendererTest {
         assertThat(md).doesNotContain("### dataSource");
     }
 
+    /**
+     * Spring numbers generated bean names ({@code jpa.named-queries#0}, {@code #1}) in registration
+     * order, which differs between runs; the committed page must not churn on that.
+     */
+    @Test
+    void hidesRegistrationOrderCountersInGeneratedNames() {
+        BeanInfo repository = new BeanInfo("productRepository", "com.ibdev.bot.zara.storage.repo.ProductRepository",
+                "singleton", BeanOrigin.PROJECT,
+                List.of("jpa.ProductRepository.fragments#0", "jpa.named-queries#1", "jpaMappingContext"),
+                List.of(), false);
+
+        String md = BeanMapRenderer.renderBeans(List.of(repository));
+
+        assertThat(md).contains(
+                "- Depends on: `jpa.ProductRepository.fragments#n`, `jpa.named-queries#n`, `jpaMappingContext`");
+    }
+
     @Test
     void marksMockedBeans() {
         BeanInfo telegramBot = new BeanInfo("telegramBot", "com.pengrad.telegrambot.TelegramBot", "singleton",
