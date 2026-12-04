@@ -4,6 +4,15 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 8da0902 2026-12-05 Project map: hide Spring's generated bean-name counters in beans.md
+
+- M project-map/generated/beans.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/test/java/com/ibdev/bot/zara/projectmap/BeanMapRenderer.java
+- M src/test/java/com/ibdev/bot/zara/projectmap/BeanMapRendererTest.java
+
 ## 7fd9d0a 2026-12-05 Project map: enable hook
 
 - M project-map/generated/beans.md
