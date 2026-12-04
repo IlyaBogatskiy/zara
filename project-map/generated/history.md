@@ -4,6 +4,14 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 1a1dc62 2026-12-05 Project map: README, AGENTS.md, CLAUDE.md section
+
+- A AGENTS.md
+- M CLAUDE.md
+- A project-map/README.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## deca9db 2026-12-05 Project map: monitoring, user flow, subscription state diagrams
 
 - M project-map/diagrams/data-model.puml

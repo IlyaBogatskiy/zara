@@ -25,7 +25,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,7 +51,8 @@ import static org.assertj.core.api.Assertions.assertThat;
         "spring.datasource.password=",
         "spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.H2Dialect",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "logging.level.org.hibernate.SQL=warn"
+        "logging.level.org.hibernate.SQL=warn",
+        "zara.admin-chat-id=0"
 })
 class ProjectMapExportTest {
 
@@ -64,30 +64,35 @@ class ProjectMapExportTest {
     @Autowired
     ConfigurableApplicationContext context;
 
+    /**
+     * Renders and checks all four files first and writes them only when every check passes, so a
+     * failed export leaves nothing for the pre-commit hook to copy (the hook additionally refuses
+     * the map when this test is not green).
+     */
     @Test
     void exportsMapFiles() throws Exception {
         List<BeanInfo> beans = collectBeans();
-        MapText.writeUtf8(OUT.resolve("beans.md"), BeanMapRenderer.renderBeans(beans));
-        MapText.writeUtf8(OUT.resolve("bean-graph.puml"), BeanMapRenderer.renderBeanGraph(beans));
-        MapText.writeUtf8(OUT.resolve("endpoints.md"), EndpointRenderer.render(collectEndpoints(), collectEntryPoints(beans)));
-        MapText.writeUtf8(OUT.resolve("openapi.json"), fetchOpenApi());
+        Map<String, String> files = new LinkedHashMap<>();
+        files.put("beans.md", BeanMapRenderer.renderBeans(beans));
+        files.put("bean-graph.puml", BeanMapRenderer.renderBeanGraph(beans));
+        files.put("endpoints.md", EndpointRenderer.render(collectEndpoints(), collectEntryPoints(beans)));
+        files.put("openapi.json", fetchOpenApi());
 
-        String beansMd = read("beans.md");
+        String beansMd = files.get("beans.md");
         assertThat(beansMd).contains("### monitoringScheduler", "### subscriptionService");
         assertThat(beansMd.substring(beansMd.indexOf("### telegramBot")))
                 .contains("- Note: mocked in the export (Telegram is not contacted).");
         assertThat(beansMd).doesNotContain("$$").doesNotContain("MockitoMock");
-
-        String endpointsMd = read("endpoints.md");
-        assertThat(endpointsMd).contains("| GET | /api/availability |", "| POST | /api/monitor/run |",
+        assertThat(files.get("endpoints.md")).contains("| GET | /api/availability |", "| POST | /api/monitor/run |",
                 "## Scheduled tasks", "AdminLifecycleNotifier#onStartup");
+        assertThat(files.get("openapi.json")).contains("\"/api/availability\"").doesNotContain("\"servers\"");
+        files.forEach((file, content) ->
+                assertThat(content).as(file).doesNotContain("000:test-dummy").doesNotContain("zara_pass"));
 
-        String openApi = read("openapi.json");
-        assertThat(openApi).contains("\"/api/availability\"").doesNotContain("\"servers\"");
-
-        for (String file : List.of("beans.md", "bean-graph.puml", "endpoints.md", "openapi.json")) {
-            assertThat(read(file)).as(file).doesNotContain("000:test-dummy").doesNotContain("zara_pass");
+        for (Map.Entry<String, String> file : files.entrySet()) {
+            MapText.writeUtf8(OUT.resolve(file.getKey()), file.getValue());
         }
+        assertThat(OUT.resolve("openapi.json")).exists();
     }
 
     /**
@@ -243,9 +248,5 @@ class ProjectMapExportTest {
             assertThat(response.statusCode()).as("GET /v3/api-docs").isEqualTo(200);
             return OpenApiNormalizer.normalize(response.body());
         }
-    }
-
-    private static String read(String file) throws IOException {
-        return Files.readString(OUT.resolve(file), StandardCharsets.UTF_8);
     }
 }

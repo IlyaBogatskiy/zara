@@ -1,0 +1,8 @@
+#!/bin/sh
+# Project map post-commit hook. `git commit --only <paths>` (IntelliJ's default without a staging
+# area) runs pre-commit against a temporary index: the regenerated map lands in the commit, but the
+# real index keeps the old files and shows phantom staged changes. Resetting the hook's outputs to
+# HEAD keeps the index in step; for an ordinary commit this is a no-op.
+cd "$(git rev-parse --show-toplevel)" || exit 0
+git reset -q HEAD -- project-map/generated 'project-map/diagrams/*.svg' 2>/dev/null
+exit 0

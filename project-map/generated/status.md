@@ -2,7 +2,7 @@
 
 Read this first: it says which parts of the map match the code in this commit.
 
-Fingerprint: `src=d5edf3e8106f78631ed8435d55c08801fd73cc8e pom=8d9a73dcde87e903f4845ad39c4abe3f50b117d9 mvn=86b142be6d4e4abb88a1b734805d4a4b418de9f4 hooks=bb33c550c975d869c726dded78b0bd48d6d4a1ec`
+Fingerprint: `src=3306bf1c05743f4a7cfbfa38ad30a1775b404250 pom=8d9a73dcde87e903f4845ad39c4abe3f50b117d9 mvn=86b142be6d4e4abb88a1b734805d4a4b418de9f4 hooks=e066da568b702a31e0a3c2bddfcd0d6e605e068d`
 
 | Part | State | Note |
 |---|---|---|
@@ -10,7 +10,7 @@ Fingerprint: `src=d5edf3e8106f78631ed8435d55c08801fd73cc8e pom=8d9a73dcde87e903f
 | coverage | fresh | 221 tests, 0 failed |
 | dependencies | fresh | |
 | structure | fresh | |
-| history | fresh | up to deca9db |
+| history | fresh | up to 1a1dc62 |
 | diagrams (svg) | fresh | |
 
 ## Diagrams that may lag behind the code

@@ -45,12 +45,12 @@ When code changes, check the lagging list in `status.md` and update the affected
 
 `.githooks/pre-commit` takes a fingerprint of the staged inputs: the trees of `src/`, `.mvn/` and `.githooks/`, plus `pom.xml`.
 
-- **Fingerprint differs from the one in `status.md`.** The hook runs `mvnw clean test dependency:tree` on a JDK 21, without the two tests that need Docker or network, then runs the generators. This takes about 1–2 minutes.
+- **Fingerprint differs from the one in `status.md`.** The hook exports the staged snapshot (`git checkout-index`) into `.git/project-map-build/` and runs `mvnw clean test dependency:tree` there on a JDK 21, without the two tests that need Docker or network, then runs the generators. Unstaged edits and untracked files never reach the map, and the IDE's `target/` is not touched. Maven is capped at 15 minutes (`PROJECTMAP_MAVEN_TIMEOUT`, seconds). This takes about 1–2 minutes.
 - **Fingerprint unchanged.** The commit takes about a second and only refreshes the history and the SVGs.
 
 Every run renders the diagrams with `plantuml` (if it is on PATH) and stages `generated/` and the SVGs.
 
-The hook never blocks a commit, and it always exits 0. When there is no JDK 21, Maven fails or a generator fails, those parts are marked `stale` and the old fingerprint is kept, so the next commit retries. Skip the hook for one commit with `git commit --no-verify`; the next commit catches up.
+The hook never blocks a commit, and it always exits 0. When there is no JDK 21, Maven fails or times out, `ProjectMapExportTest` is not green, or a generator fails, those parts are marked `stale` and the old fingerprint is kept, so the next commit retries. A `post-commit` hook resets the regenerated files in the index to `HEAD`, so `git commit --only <paths>` (IntelliJ's default without a staging area) leaves no phantom staged changes. Skip the hook for one commit with `git commit --no-verify`; the next commit catches up.
 
 Setup for a new clone:
 
