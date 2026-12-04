@@ -1,0 +1,132 @@
+@startuml
+title zara bot: components and external systems
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+
+actor "Telegram user" as user
+actor "Operator" as operator
+cloud "Telegram Bot API" as tg
+cloud "Zara products-details JSON\n(Akamai-fronted)" as zapi
+cloud "zara.com product page" as zweb
+node "Selenium Grid / local Chrome" as selenium
+database "PostgreSQL" as pg
+folder "dumps/ (HTML + screenshot)" as dumps
+
+package "telegram" {
+  [ZaraTelegramListener] as listener
+  [AdminCommandHandler] as adminCmd
+  [AdminStatusReporter] as adminStatus
+  [SessionCache] as sessions
+  [ScrapingExecutor] as executor
+  [ChatDirectory] as chatDir
+}
+
+package "cache" {
+  [ProductCardCache] as cardCache
+}
+
+package "service.page" {
+  [PageServiceImpl] as pageService
+  [ApiHealthTracker] as apiHealth
+}
+
+package "client" {
+  [ZaraApiClient] as apiClient
+  [ZaraPageClient] as pageClient
+  [WebDriverFactory] as driverFactory
+  [PageDumper] as dumper
+}
+
+package "service.subscription" {
+  [SubscriptionService] as subscriptions
+}
+
+package "storage" {
+  [ProductRepository] as productRepo
+  [SubscriptionRepository] as subscriptionRepo
+  [LegacyDataMigration] as migration
+}
+
+package "scheduler" {
+  [MonitoringScheduler] as monitor
+  [SelectorCanary] as canary
+}
+
+package "notify" {
+  [UserNotifier] as userNotifier
+  [AdminNotifier] as adminNotifier
+  [RecentEvents] as recent
+  [ActivityStats] as stats
+  [LogDigestCollector] as digestCollector
+  [DailyLogDigestReporter] as digestReporter
+  [DailyActivitySummaryReporter] as summaryReporter
+  [AdminLifecycleNotifier] as lifecycle
+}
+
+package "api" {
+  [OperatorController] as operatorApi
+}
+
+user --> tg : messages, button taps
+listener <--> tg : long-poll updates / replies
+listener --> sessions : per-chat dialog state
+listener --> executor : card load off the updates thread
+executor --> cardCache : getOrLoad(productKey, link)
+listener --> subscriptions : subscribe / toggle / mode switch
+listener --> adminCmd : admin chat commands
+listener --> adminStatus : status screen
+listener --> chatDir : remember chat names
+adminCmd --> subscriptions : read-only stats
+adminStatus --> monitor : status()
+adminStatus --> apiHealth : fallback rate, breaker
+
+cardCache --> pageService : scrape on miss
+pageService --> apiClient : API first
+pageService --> apiHealth : record outcome, shouldTryApi()
+pageService --> driverFactory : Selenium fallback driver
+pageService --> pageClient : parse product DOM
+apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers
+driverFactory --> selenium : create driver
+pageClient --> selenium : drive page
+selenium --> zweb : load page
+pageClient --> dumper : unrecognized DOM
+dumper --> dumps : write dump
+
+monitor --> subscriptions : active watches, recordCheck, recordPrice
+monitor --> pageService : one snapshot per product per tick
+monitor --> userNotifier : one report per chat per tick
+monitor --> adminNotifier : stall, slow tick, flap
+canary --> subscriptions : pick a monitored product
+canary --> apiClient : reference snapshot
+canary --> driverFactory : Selenium snapshot
+canary --> adminNotifier : selector disagreement
+apiHealth --> adminNotifier : API degraded
+
+subscriptions --> productRepo : write-through
+subscriptions --> subscriptionRepo : write-through
+productRepo --> pg : JPA
+subscriptionRepo --> pg : JPA
+migration --> pg : one-shot legacy copy (JdbcTemplate)
+
+userNotifier --> tg : sendMessage (429 retry)
+userNotifier --> adminNotifier : delivery failed
+userNotifier --> stats : tally events
+userNotifier --> recent : record sent
+adminNotifier --> tg : operator alert to admin chat
+adminNotifier --> recent : record sent
+digestReporter --> digestCollector : drain WARN/ERROR
+digestReporter --> tg : SendDocument (daily)
+summaryReporter --> stats : drain daily counts
+summaryReporter --> subscriptions : footprint
+summaryReporter --> adminNotifier : daily summary
+lifecycle --> subscriptions : restored counts
+lifecycle --> adminNotifier : startup / shutdown notice
+
+operator --> operatorApi : HTTP 127.0.0.1:8100 (no auth)
+operatorApi --> pageService : live availability
+operatorApi --> cardCache : card, cache stats
+operatorApi --> subscriptions : subscriptions CRUD
+operatorApi --> monitor : run tick now
+operatorApi --> canary : run canary now
+@enduml

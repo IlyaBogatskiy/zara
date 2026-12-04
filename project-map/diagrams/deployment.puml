@@ -1,0 +1,36 @@
+@startuml
+title zara bot: docker compose deployment (project zara-bot)
+skinparam shadowing false
+
+actor "Operator (this host)" as operator
+cloud "Telegram Bot API" as tg
+cloud "Zara products-details JSON\n(Akamai-fronted)" as zapi
+cloud "zara.com" as zweb
+
+node "Docker host" {
+  node "bot\nbuild: Dockerfile (eclipse-temurin:21-jre)\nmem 768m" as bot
+  node "postgres\npostgres:17-alpine\nmem 512m" as postgres
+  node "selenium\nselenium/standalone-chrome:4.54.0\nshm 2g, mem 2g, 3 sessions" as selenium
+  storage "volume pgdata" as pgdata
+  storage "volume dumps" as dumps
+}
+
+operator --> bot : 127.0.0.1:8100 operator API, Swagger
+operator --> selenium : 127.0.0.1:4444 Grid console
+operator --> selenium : 127.0.0.1:7900 noVNC
+operator --> postgres : 127.0.0.1:5433 -> 5432
+
+bot --> postgres : DB_URL jdbc:postgresql://postgres:5432/zara_bot
+bot --> selenium : ZARA_DRIVER_REMOTE_URL http://selenium:4444
+bot --> dumps : /app/dumps
+postgres --> pgdata : /var/lib/postgresql/data
+bot --> tg : long polling (TELEGRAM_BOT_TOKEN)
+bot --> zapi : HTTPS GET
+selenium --> zweb : headless Chrome
+
+note right of bot
+  depends_on postgres and selenium: service_healthy
+  healthcheck GET /v3/api-docs
+  DB_DDL_AUTO=update in compose (app default: validate)
+end note
+@enduml

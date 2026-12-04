@@ -1,0 +1,71 @@
+@startuml
+title zara bot: data model (JPA entities in storage/model)
+skinparam shadowing false
+hide circle
+skinparam linetype ortho
+
+entity "products" as products {
+  * product_key : varchar <<PK>>
+  --
+  name : varchar
+  * link : varchar(2048)
+  last_scraped_at : timestamp
+  last_price_amount : bigint
+  last_price_currency : varchar
+  last_price_fraction_digits : integer
+}
+
+entity "subscriptions" as subscriptions {
+  * id : bigint <<PK, identity>>
+  --
+  * chat_id : bigint
+  * product_key : varchar
+  * size_label : varchar
+  mode : varchar (AWAIT_RESTOCK | WATCH_IN_STOCK)
+  * created_at : timestamp
+  last_known_in_stock : boolean
+  last_checked_at : timestamp
+  closed_at : timestamp
+  close_reason : varchar (USER_ACTION | AUTO_AVAILABLE)
+}
+
+note right of subscriptions
+  unique uk_sub_chat_product_size (chat_id, product_key, size_label)
+  indexes idx_sub_product_key, idx_sub_chat_id
+  size_label "*" = whole product (ClothingSizes.WHOLE)
+  unsubscribe closes the row (closed_at + close_reason);
+  re-subscribe reopens it and resets mode to AWAIT_RESTOCK
+end note
+
+note right of products
+  one row per product, no size rows:
+  the size lineup always comes fresh from a scrape;
+  last_price_* is the restart-safe price baseline
+end note
+
+entity "product_details" as legacyProducts <<legacy>> #EEEEEE {
+  id
+  chat_id
+  product_key
+  name
+  link
+}
+
+entity "size_details" as legacySizes <<legacy>> #EEEEEE {
+  product_id
+  clothing_size
+  size_availability
+  subscription
+}
+
+note bottom of legacySizes
+  legacy schema: read once by LegacyDataMigration
+  when subscriptions is empty, then left for a manual drop;
+  only the columns the migration reads are shown
+end note
+
+products ||..o{ subscriptions : "product_key (logical, no DB foreign key)"
+legacyProducts ||..o{ legacySizes : "size_details.product_id = product_details.id"
+legacyProducts ..> products : "migrated to"
+legacySizes ..> subscriptions : "migrated to"
+@enduml

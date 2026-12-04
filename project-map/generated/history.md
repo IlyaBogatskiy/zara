@@ -4,6 +4,12 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 580cdad 2026-12-05 Project map: design approved
+
+- M project-map/DESIGN.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 8da0902 2026-12-05 Project map: hide Spring's generated bean-name counters in beans.md
 
 - M project-map/generated/beans.md

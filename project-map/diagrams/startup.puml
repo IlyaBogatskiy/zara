@@ -1,0 +1,43 @@
+@startuml
+title zara bot: startup and shutdown order
+skinparam shadowing false
+
+participant "Spring context" as ctx
+participant "LogDigestCollector" as digest
+participant "ZaraTelegramListener" as listener
+participant "ScrapingExecutor" as executor
+participant "MonitoringScheduler" as monitor
+participant "LegacyDataMigration" as migration
+participant "SubscriptionService" as subscriptions
+participant "AdminLifecycleNotifier" as lifecycle
+participant "AdminNotifier" as admin
+participant "Telegram Bot API" as tg
+
+== Bean creation ==
+ctx -> digest : @PostConstruct attach()\nappender on the root logger (WARN and above)
+ctx -> listener : @PostConstruct init()
+listener -> tg : setUpdatesListener: long polling starts
+
+== Context refreshed: scheduling starts ==
+ctx -> monitor : first monitor() tick (fixedDelay, no initial delay)
+note right of monitor
+  runs before ApplicationReadyEvent: the indexes are still
+  empty, so it logs "No subscriptions found" and returns;
+  the next tick comes zara.monitor.period-ms later
+end note
+
+== ApplicationReadyEvent (ordered listeners) ==
+ctx -> migration : @Order(1) migrate()\ncopy legacy tables only if subscriptions is empty
+ctx -> subscriptions : @Order(2) warmUp()\nrebuild byChat / byProduct / productRefs from DB
+ctx -> monitor : @Order(3) seedLastKnown()\nlast-known availability and price from DB
+ctx -> lifecycle : @Order(20) onStartup()
+lifecycle -> subscriptions : product and chat counts
+lifecycle -> admin : notice("Бот запущен: N товаров, M чатов")
+admin -> tg : message to zara.admin-chat-id (if set)
+
+== Shutdown ==
+ctx -> lifecycle : ContextClosedEvent onShutdown()
+lifecycle -> admin : notice("Бот останавливается")
+ctx -> executor : @PreDestroy shutdown()
+ctx -> digest : @PreDestroy detach()
+@enduml
