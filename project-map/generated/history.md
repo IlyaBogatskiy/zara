@@ -4,6 +4,19 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## deca9db 2026-12-05 Project map: monitoring, user flow, subscription state diagrams
+
+- M project-map/diagrams/data-model.puml
+- M project-map/diagrams/data-model.svg
+- A project-map/diagrams/monitoring-tick.puml
+- A project-map/diagrams/monitoring-tick.svg
+- A project-map/diagrams/subscription-states.puml
+- A project-map/diagrams/subscription-states.svg
+- A project-map/diagrams/user-flow.puml
+- A project-map/diagrams/user-flow.svg
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 218e8cc 2026-12-05 Project map: architecture, data model, deployment, startup diagrams
 
 - A project-map/diagrams/architecture.puml
