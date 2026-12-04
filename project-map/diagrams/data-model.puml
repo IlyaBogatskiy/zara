@@ -34,7 +34,9 @@ note right of subscriptions
   indexes idx_sub_product_key, idx_sub_chat_id
   size_label "*" = whole product (ClothingSizes.WHOLE)
   unsubscribe closes the row (closed_at + close_reason);
-  re-subscribe reopens it and resets mode to AWAIT_RESTOCK
+  re-subscribe reopens it (reopen() resets mode to AWAIT_RESTOCK,
+  then subscribe sets the mode from the card's availability)
+  close_reason AUTO_AVAILABLE is defined but no longer written
 end note
 
 note right of products

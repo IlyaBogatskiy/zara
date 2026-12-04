@@ -1,0 +1,68 @@
+@startuml
+title zara bot: user flow (ZaraTelegramListener)
+skinparam shadowing false
+
+actor "User" as user
+participant "Telegram Bot API" as tg
+participant "ZaraTelegramListener" as listener
+participant "ScrapingExecutor\n(pool of 2)" as executor
+participant "ProductCardCache\n(Caffeine)" as cache
+participant "PageServiceImpl" as page
+participant "SessionCache" as sessions
+participant "SubscriptionService" as subs
+
+== Product link ==
+user -> tg : Zara product link
+tg -> listener : update (long polling)
+listener -> tg : "⏳ Получаю информацию о товаре..."
+listener -> executor : presentProductCard(chatId, link)
+executor -> cache : getOrLoad(productKey, link)
+alt cache miss (concurrent loads of one key coalesce)
+  cache -> page : loadProductCard(link) (API first, Selenium fallback)
+end
+cache --> executor : ProductCard (full size lineup + price)
+executor -> sessions : lastCard, clear selection
+alt product unavailable (VIEW SIMILAR, "*" sentinel)
+  executor -> tg : card + [TRACK_WHOLE / CANCEL]
+else sizes known
+  executor -> tg : card + [TRACK / CANCEL]
+end
+
+== Pick sizes ==
+user -> tg : TRACK
+tg -> listener : callback TRACK
+listener -> tg : full-lineup picker: 🟢 in stock, 🔴 out of stock
+user -> tg : TOGGLE:<size> (repeat), then CONFIRM
+tg -> listener : callback CONFIRM
+listener -> subs : subscribe(chatId, card, sizes)
+note right of subs
+  write-through to Postgres, then indexes;
+  each size's mode from the card:
+  in stock -> WATCH_IN_STOCK (price alerts)
+  out of stock -> AWAIT_RESTOCK
+end note
+listener -> tg : watch plan
+
+== Report buttons (one message per chat per tick) ==
+tg -> user : 🔔 report with labelled button rows
+alt SizeAppeared: [SIZE_WATCH:key:size] or [SIZE_STOP:key:size]
+  user -> tg : tap
+  tg -> listener : callback
+  listener -> subs : watchInStock / unsubscribe(USER_ACTION)
+else SizeSoldOut: [SIZE_AWAIT:key:size] or [SIZE_STOP:key:size]
+  user -> tg : tap
+  tg -> listener : callback
+  listener -> subs : awaitRestock / unsubscribe(USER_ACTION)
+else WholeAvailable with missing sizes: [WHOLE_KEEP:key]
+  user -> tg : tap
+  tg -> listener : callback
+  listener -> executor : keepMonitoringMissingSizes (cache invalidated, re-read card)
+  executor -> subs : subscribe(missing sizes)
+else WholeUnavailable: [WHOLE_CONTINUE:key] or [WHOLE_STOP:key]
+  user -> tg : tap
+  tg -> listener : callback
+  listener -> subs : WHOLE_STOP: unsubscribe("*")
+end
+listener -> tg : answerCallbackQuery (toast)
+listener -> tg : EditMessageReplyMarkup: filterOutButtons\n(drop only this item's row, keep the rest of the report)
+@enduml

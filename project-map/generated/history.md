@@ -4,6 +4,19 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 218e8cc 2026-12-05 Project map: architecture, data model, deployment, startup diagrams
+
+- A project-map/diagrams/architecture.puml
+- A project-map/diagrams/architecture.svg
+- A project-map/diagrams/data-model.puml
+- A project-map/diagrams/data-model.svg
+- A project-map/diagrams/deployment.puml
+- A project-map/diagrams/deployment.svg
+- A project-map/diagrams/startup.puml
+- A project-map/diagrams/startup.svg
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 580cdad 2026-12-05 Project map: design approved
 
 - M project-map/DESIGN.md

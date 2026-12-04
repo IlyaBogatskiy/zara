@@ -1,0 +1,70 @@
+@startuml
+title zara bot: one monitoring tick (MonitoringScheduler.monitor)
+skinparam shadowing false
+
+participant "MonitoringScheduler" as monitor
+participant "SubscriptionService" as subs
+participant "PageServiceImpl" as page
+participant "ApiHealthTracker" as health
+participant "ZaraApiClient" as api
+participant "ZaraPageClient\n(Selenium)" as selenium
+participant "UserNotifier" as notifier
+participant "AdminNotifier" as admin
+participant "Telegram Bot API" as tg
+
+monitor -> subs : activeProductKeys()
+alt no active products
+  monitor -> monitor : log "No subscriptions found", return
+end
+monitor -> admin : alertOnMonitoringGap (gap > stall-alert-ms)
+
+group scanProducts: pool of scan-threads, one scanProduct per product (inline for 1 thread or 1 product)
+  monitor -> subs : getProductRef(productKey), getActiveWatches(productKey)
+  monitor -> page : checkProductSizesAvailability(link)
+  alt api.enabled and shouldTryApi() (breaker closed or half-open probe)
+    page -> health : shouldTryApi()
+    page -> api : checkSizesAvailability(link) (cache-bust param, 1 retry)
+    alt sizes returned
+      page -> health : recordApiOutcome(true)
+    else empty / 403 / error
+      page -> health : recordApiOutcome(false) (trips breaker after N in a row)
+      health -> admin : API degraded (fallback rate over threshold)
+      page -> selenium : checkViaSelenium(link)
+    end
+  else breaker open or API disabled
+    page -> selenium : checkViaSelenium(link)
+  end
+  page --> monitor : ProductSnapshot {sizes, price, lowStockSizes}
+  alt snapshot empty
+    monitor -> monitor : skip product (state unchanged, no alerts)
+  end
+
+  monitor -> monitor : foldObservation(raw, burst=false)\ndebounce: a change commits after `confirmations` agreeing reads
+  opt burst-confirm on, watched size has a pending restock, budget left
+    monitor -> monitor : sleep burst-confirm-delay-ms
+    monitor -> page : checkProductSizesAvailability(link) (re-scrape)
+    monitor -> monitor : foldObservation(rescrape, burst=true)\nadvances restocks only, never sell-outs
+  end
+  opt confirm-restock-via-selenium (opt-in), watched restock committed
+    monitor -> page : checkViaSelenium(link)
+    monitor -> monitor : DOM says not buyable -> revert the flip
+  end
+  monitor -> monitor : suppressQuarantinedRestocks (anti-flap, opt-in)
+  monitor -> monitor : collect NotifyEvents into this product's local map\nPriceMoved (WATCH_IN_STOCK watchers), SizeAppeared, SizeSoldOut,\nWholeAvailable / WholeUnavailable for "*"
+  monitor -> admin : recordFlips: flap detected (throttled)
+  monitor -> subs : recordCheck(productKey, confirmed)
+  monitor -> subs : recordPrice(productKey, price)
+end
+
+monitor -> monitor : merge local maps in productKeys order\n-> Map<chatId, List<NotifyEvent>>
+loop each chat with events
+  monitor -> notifier : sendReport(chatId, events)
+  notifier -> tg : one SendMessage per chat, grouped by product, action buttons
+  alt 429 Too Many Requests
+    notifier -> notifier : sleep retry_after, retry (bounded attempts)
+  else other error / thrown / retries exhausted
+    notifier -> admin : alert "delivery-failed" (throttled)
+  end
+end
+monitor -> admin : alertOnSlowTick (duration > slow-tick-alert-ms)
+@enduml

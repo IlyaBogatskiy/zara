@@ -1,0 +1,45 @@
+@startuml
+title zara bot: lifecycle of one tracked size
+skinparam shadowing false
+
+state "Subscription row (subscriptions table)" as row {
+  [*] --> AWAIT_RESTOCK : subscribe, size out of stock
+  [*] --> WATCH_IN_STOCK : subscribe, size in stock
+
+  AWAIT_RESTOCK --> WATCH_IN_STOCK : SIZE_WATCH ("Следить") after SizeAppeared
+  WATCH_IN_STOCK --> AWAIT_RESTOCK : SIZE_AWAIT ("Ждать") after SizeSoldOut
+
+  state Closed : closed_at, close_reason = USER_ACTION
+  AWAIT_RESTOCK --> Closed : SIZE_STOP / menu toggle / SUB_ALL
+  WATCH_IN_STOCK --> Closed : SIZE_STOP / menu toggle / SUB_ALL
+  Closed --> AWAIT_RESTOCK : re-subscribe, size out of stock\n(reopen() resets to AWAIT_RESTOCK)
+  Closed --> WATCH_IN_STOCK : re-subscribe, size in stock\n(subscribe sets mode after reopen)
+}
+
+note right of row
+  The mode never changes on its own: only the user's buttons move it.
+  Availability alerts fire in both directions for every open row
+  regardless of mode; the mode only gates PriceMoved
+  (sent to WATCH_IN_STOCK watchers).
+end note
+
+state "Confirmed availability (MonitoringScheduler.lastKnown, in memory)" as avail {
+  [*] --> OutOfStock : no state yet (absent = out of stock)
+  OutOfStock --> PendingRestock : scrape reads in stock
+  PendingRestock --> OutOfStock : disagreeing read (counter reset)
+  PendingRestock --> InStock : `confirmations` agreeing reads\n(cross-tick or burst re-scrape) / SizeAppeared
+  InStock --> PendingSellOut : scrape reads out of stock
+  PendingSellOut --> InStock : disagreeing read (counter reset)
+  PendingSellOut --> OutOfStock : `confirmations` agreeing reads\n(cross-tick only, never burst) / SizeSoldOut
+  InStock --> OutOfStock : quarantined size: restock reverted\n(anti-flap, opt-in, no alert)
+}
+
+note right of avail
+  Seeded on startup from last_known_in_stock (seedLastKnown).
+  Anti-flap (anti-flap-cooldown-ticks > 0): an opposite flip within the
+  cooldown quarantines the size for flap-quarantine-ticks; restocks
+  are reverted until it elapses and the admin chat is alerted.
+  Optional confirm-restock-via-selenium can also revert a restock
+  the DOM says is not buyable.
+end note
+@enduml
