@@ -1,0 +1,378 @@
+{
+  "components" : {
+    "schemas" : {
+      "PriceInfo" : {
+        "properties" : {
+          "amount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "fractionDigits" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "ProductCard" : {
+        "properties" : {
+          "link" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/PriceInfo"
+          },
+          "productKey" : {
+            "type" : "string"
+          },
+          "sizeDetails" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SizeInfo"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
+      "ProductSnapshot" : {
+        "properties" : {
+          "lowStockSizes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "price" : {
+            "$ref" : "#/components/schemas/PriceInfo"
+          },
+          "sizes" : {
+            "additionalProperties" : {
+              "type" : "boolean"
+            },
+            "type" : "object"
+          }
+        },
+        "type" : "object"
+      },
+      "SizeInfo" : {
+        "properties" : {
+          "size" : {
+            "type" : "string"
+          },
+          "sizeAvailability" : {
+            "type" : "boolean"
+          }
+        },
+        "type" : "object"
+      },
+      "SubscribeRequest" : {
+        "properties" : {
+          "chatId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "sizes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "type" : "object"
+      },
+      "UnsubscribeRequest" : {
+        "properties" : {
+          "chatId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "productKey" : {
+            "type" : "string"
+          },
+          "sizes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "type" : "object"
+      }
+    }
+  },
+  "info" : {
+    "title" : "OpenAPI definition",
+    "version" : "v0"
+  },
+  "openapi" : "3.1.0",
+  "paths" : {
+    "/api/availability" : {
+      "get" : {
+        "operationId" : "availability",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "link",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductSnapshot"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Живая проверка наличия размеров и цены по ссылке (JSON API → Selenium-фоллбек)",
+        "tags" : [ "Operator API" ]
+      }
+    },
+    "/api/cache/stats" : {
+      "get" : {
+        "operationId" : "cacheStats",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : { },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Метрики кэша карточек (Caffeine)",
+        "tags" : [ "Operator API" ]
+      }
+    },
+    "/api/canary/run" : {
+      "post" : {
+        "operationId" : "runCanary",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Запустить канарейку селекторов прямо сейчас",
+        "tags" : [ "Operator API" ]
+      }
+    },
+    "/api/card" : {
+      "post" : {
+        "operationId" : "card",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "link",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "fresh",
+          "required" : false,
+          "schema" : {
+            "default" : false,
+            "type" : "boolean"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ProductCard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Карточка товара (кэш → JSON API → Selenium); fresh=true — мимо кэша",
+        "tags" : [ "Operator API" ]
+      }
+    },
+    "/api/monitor/run" : {
+      "post" : {
+        "operationId" : "runMonitor",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Запустить тик мониторинга прямо сейчас (не дожидаясь таймера)",
+        "tags" : [ "Operator API" ]
+      }
+    },
+    "/api/subscriptions" : {
+      "delete" : {
+        "operationId" : "unsubscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UnsubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "type" : "array",
+                    "uniqueItems" : true
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Отписать чат от размеров; пустой sizes — от товара целиком",
+        "tags" : [ "Operator API" ]
+      },
+      "get" : {
+        "operationId" : "allSubscriptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "additionalProperties" : {
+                      "items" : {
+                        "type" : "string"
+                      },
+                      "type" : "array",
+                      "uniqueItems" : true
+                    },
+                    "type" : "object"
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Все отслеживаемые товары и их подписчики",
+        "tags" : [ "Operator API" ]
+      },
+      "post" : {
+        "operationId" : "subscribe",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SubscribeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "type" : "array",
+                    "uniqueItems" : true
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Подписать чат на размеры товара (карточка загрузится по ссылке)",
+        "tags" : [ "Operator API" ]
+      }
+    },
+    "/api/subscriptions/{chatId}" : {
+      "get" : {
+        "operationId" : "subscriptions",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "chatId",
+          "required" : true,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "additionalProperties" : {
+                    "items" : {
+                      "type" : "string"
+                    },
+                    "type" : "array",
+                    "uniqueItems" : true
+                  },
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Активные подписки чата: productKey → размеры",
+        "tags" : [ "Operator API" ]
+      }
+    }
+  },
+  "tags" : [ {
+    "description" : "Тестирование и диагностика бота (без аутентификации — только локально)",
+    "name" : "Operator API"
+  } ]
+}
