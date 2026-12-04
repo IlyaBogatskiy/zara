@@ -14,6 +14,8 @@ import java.util.Locale;
  * Text rules shared by every project-map generator. The map is committed and regenerated on every
  * commit, so its bytes must not depend on the machine: numbers use {@link Locale#ROOT} (the dev box
  * runs with a Russian default locale), files are UTF-8 with LF line endings and one trailing newline.
+ * The pre-commit hook (.githooks/pre-commit) runs the generators with only target/test-classes on the
+ * classpath, so this class and the generators must stay JDK-only.
  */
 final class MapText {
 

@@ -4,6 +4,22 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## ecfb266 2026-12-05 Project map: pre-commit hook with inputs fingerprint and status
+
+- M .gitattributes
+- A .githooks/pre-commit
+- A project-map/generated/bean-graph.puml
+- A project-map/generated/bean-graph.svg
+- A project-map/generated/beans.md
+- A project-map/generated/coverage.md
+- A project-map/generated/dependencies.md
+- A project-map/generated/dependencies.txt
+- A project-map/generated/endpoints.md
+- A project-map/generated/history.md
+- A project-map/generated/openapi.json
+- A project-map/generated/status.md
+- A project-map/generated/structure.md
+
 ## 9a6f923 2026-12-04 Project map: Spring context export (beans, bean graph, entry points, OpenAPI)
 
 - A src/test/java/com/ibdev/bot/zara/projectmap/BeanInfo.java
