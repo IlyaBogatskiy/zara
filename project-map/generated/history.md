@@ -4,6 +4,19 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 381db1c 2026-12-06 Document the admin bot split
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/diagrams/deployment.puml
+- M project-map/diagrams/deployment.svg
+- M project-map/diagrams/startup.puml
+- M project-map/diagrams/startup.svg
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## a13d116 2026-12-06 Read ZARA_REGULAR_BOT_TOKEN and ZARA_ADMIN_BOT_TOKEN
 
 - M .env.example

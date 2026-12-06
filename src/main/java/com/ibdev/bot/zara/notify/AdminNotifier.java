@@ -45,6 +45,7 @@ public class AdminNotifier {
         try {
             this.adminBot.sendText("🔧 " + message);
         } catch (final Exception e) {
+            this.lastAlertAt.remove(key, now);
             log.error("Failed to deliver admin alert: {}", e.getMessage());
         }
     }

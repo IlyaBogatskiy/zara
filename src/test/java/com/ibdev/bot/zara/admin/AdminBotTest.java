@@ -6,6 +6,7 @@ import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.request.GetMe;
 import com.pengrad.telegrambot.request.SendDocument;
 import com.pengrad.telegrambot.request.SendMessage;
+import com.pengrad.telegrambot.response.SendResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -14,6 +15,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
@@ -32,6 +35,33 @@ class AdminBotTest {
         final var props = new ZaraProperties();
         props.setAdminChatId(adminChatId);
         return props;
+    }
+
+    /**
+     * What Telegram answers when the operator has not pressed /start in a fresh admin bot: pengrad
+     * returns {@code ok=false} instead of throwing.
+     */
+    private static SendResponse rejected() {
+        final var response = mock(SendResponse.class);
+        when(response.isOk()).thenReturn(false);
+        when(response.errorCode()).thenReturn(403);
+        when(response.description()).thenReturn("Forbidden: bot can't initiate conversation with a user");
+        return response;
+    }
+
+    @Test
+    void rejectedSendFailsWithTelegramReason() {
+        final var textRejected = rejected();
+        final var documentRejected = rejected();
+        when(bot.execute(any(SendMessage.class))).thenReturn(textRejected);
+        when(bot.execute(any(SendDocument.class))).thenReturn(documentRejected);
+        final var admin = new AdminBot(bot, ADMIN);
+
+        assertThatThrownBy(() -> admin.sendText("hi"))
+                .hasMessageContaining("403")
+                .hasMessageContaining("/start");
+        assertThatThrownBy(() -> admin.sendDocument("x".getBytes(), "d.txt", "cap"))
+                .hasMessageContaining("403");
     }
 
     @Test

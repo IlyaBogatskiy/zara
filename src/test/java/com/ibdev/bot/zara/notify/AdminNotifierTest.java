@@ -3,6 +3,7 @@ package com.ibdev.bot.zara.notify;
 import com.ibdev.bot.zara.admin.AdminBot;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
+import com.pengrad.telegrambot.response.SendResponse;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -60,6 +61,20 @@ class AdminNotifierTest {
         assertThat(captor.getValue().getParameters())
                 .containsEntry("chat_id", 777L)
                 .containsEntry("text", "🔧 selectors broke");
+    }
+
+    @Test
+    void rejectedAlertIsNotThrottled() {
+        final var rejected = mock(SendResponse.class);
+        when(rejected.isOk()).thenReturn(false);
+        when(rejected.errorCode()).thenReturn(403);
+        when(telegramBot.execute(any(SendMessage.class))).thenReturn(rejected);
+        final var notifier = notifier(777L);
+
+        notifier.alert("k", "selectors broke");
+        notifier.alert("k", "selectors broke");
+
+        verify(telegramBot, times(2)).execute(any(SendMessage.class));
     }
 
     @Test

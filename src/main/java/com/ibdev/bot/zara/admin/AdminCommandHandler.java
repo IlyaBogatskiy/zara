@@ -18,14 +18,13 @@ import static com.ibdev.bot.zara.client.ClothingSizes.WHOLE;
 import static com.ibdev.bot.zara.storage.model.SubscriptionMode.AWAIT_RESTOCK;
 
 /**
- * Read-only operator commands exposed through the Telegram bot itself — the same stats the
- * (unauthenticated, local-only) OperatorController serves, but gated behind {@code zara.admin-chat-id}
+ * Read-only operator commands served by the admin bot ({@link AdminTelegramListener}) — the same stats
+ * the (unauthenticated, local-only) OperatorController serves, but gated behind {@code zara.admin-chat-id}
  * so the operator can inspect who is monitoring what from their phone without opening any port. Every
  * command reads straight from {@link SubscriptionService}; none of them mutate anything.
  * <p>
- * {@link #tryHandle} returns empty for a non-admin chat, a blank message, or text that is not a known
- * admin command, so the listener falls through to the normal user flow — an admin sending a product
- * link still gets the normal card, only the {@code /stats}-family verbs are intercepted.
+ * {@link #tryHandle} renders the {@code /stats}-family text commands and returns empty for a non-admin
+ * chat, a blank message, or text that is not one of them; the admin listener then shows the admin help.
  *
  * @author i.bogatskii
  */

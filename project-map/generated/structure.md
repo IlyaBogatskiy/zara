@@ -13,7 +13,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### admin
 
 - `AdminBot`: The operator's own Telegram bot (telegram.admin-token), separate from the user bot: it carries the admin console and every alert, notice and digest, and talks only to zara.admin-chat-id.
-- `AdminCommandHandler`: Read-only operator commands exposed through the Telegram bot itself — the same stats the (unauthenticated, local-only) OperatorController serves, but gated behind zara.admin-chat-id so the operator can inspect who is monitoring what from their phone without opening any port.
+- `AdminCommandHandler`: Read-only operator commands served by the admin bot (AdminTelegramListener) — the same stats the (unauthenticated, local-only) OperatorController serves, but gated behind zara.admin-chat-id so the operator can inspect who is monitoring what from their phone without opening any port.
 - `AdminStatusReporter`: Assembles the admin 🩺 status screen — a read-only ops snapshot pulling the otherwise-scattered telemetry into one view: last tick timing, the API→Selenium fallback rate, flap quarantine, and the relevant toggles.
 - `AdminTelegramListener`: The read-only admin console, served by the separate admin bot (AdminBot): statistics, products and chats with drill-down and pagination, search, monitoring status and recent events.
 

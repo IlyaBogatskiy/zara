@@ -64,7 +64,7 @@ public class DailyLogDigestReporter {
             this.adminBot.sendDocument(rendered.body().getBytes(StandardCharsets.UTF_8),
                     rendered.fileName(), rendered.caption());
         } catch (final Exception e) {
-            log.error("Failed to deliver the daily log digest: {}", e.getMessage());
+            log.error("Failed to deliver the daily log digest: {}\n{}", e.getMessage(), rendered.body());
         }
     }
 

@@ -44,7 +44,7 @@ export DB_URL=jdbc:postgresql://localhost:5432/zara_bot
 export DB_USERNAME=zara
 export DB_PASSWORD=zara_pass
 export ZARA_ADMIN_BOT_TOKEN=<токен отдельного админского бота>   # опционально
-export ZARA_ADMIN_CHAT_ID=<ваш chatId: админский бот отвечает только ему>   # опционально
+export ZARA_ADMIN_CHAT_ID=<ваш chatId: админский бот отвечает только ему>   # опционально; один раз нажмите /start в админском боте
 
 # 3. Запуск
 ./mvnw spring-boot:run
@@ -133,7 +133,7 @@ export DB_URL=jdbc:postgresql://localhost:5432/zara_bot
 export DB_USERNAME=zara
 export DB_PASSWORD=zara_pass
 export ZARA_ADMIN_BOT_TOKEN=<token of the separate admin bot>   # optional
-export ZARA_ADMIN_CHAT_ID=<your chatId: the only chat the admin bot serves>   # optional
+export ZARA_ADMIN_CHAT_ID=<your chatId: the only chat the admin bot serves>   # optional; press /start in the admin bot once
 
 ./mvnw spring-boot:run
 ```

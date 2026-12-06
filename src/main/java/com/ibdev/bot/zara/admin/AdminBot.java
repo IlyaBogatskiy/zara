@@ -77,19 +77,43 @@ public class AdminBot {
         return isEnabled() && chatId == this.adminChatId;
     }
 
+    /**
+     * Sends a message to the admin chat; throws when Telegram rejects it, so the caller logs the
+     * failure instead of losing the alert silently.
+     */
     public void sendText(final String text) {
         if (isEnabled()) {
-            this.bot.execute(new SendMessage(this.adminChatId, text));
+            requireOk(this.bot.execute(new SendMessage(this.adminChatId, text)));
         }
     }
 
+    /**
+     * Sends a text file to the admin chat; throws when Telegram rejects it, like {@link #sendText}.
+     */
     public void sendDocument(final byte[] body, final String fileName, final String caption) {
         if (isEnabled()) {
-            this.bot.execute(new SendDocument(this.adminChatId, body)
+            requireOk(this.bot.execute(new SendDocument(this.adminChatId, body)
                     .fileName(fileName)
                     .contentType("text/plain")
-                    .caption(caption));
+                    .caption(caption)));
         }
+    }
+
+    /**
+     * pengrad reports a rejected request as {@code ok=false} rather than an exception. The usual cause
+     * with a fresh admin bot is 403 "bot can't initiate conversation": a bot cannot write first, so the
+     * operator has to press /start in it once. A {@code null} response (never returned by pengrad
+     * itself) counts as delivered.
+     */
+    private static void requireOk(final BaseResponse response) {
+        if (response == null || response.isOk()) {
+            return;
+        }
+        final var hint = response.errorCode() == 403
+                ? " (press /start in the admin bot once from zara.admin-chat-id)"
+                : "";
+        throw new IllegalStateException("Telegram rejected the admin bot request: "
+                + response.errorCode() + " " + response.description() + hint);
     }
 
     /**
