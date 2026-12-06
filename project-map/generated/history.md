@@ -4,6 +4,13 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 0e2a500 2026-12-06 Admin bot split: design and implementation plan
+
+- A docs/superpowers/plans/2026-12-06-admin-bot.md
+- A docs/superpowers/specs/2026-12-06-admin-bot-design.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 2849d2b 2026-12-05 Project map: make the post-commit hook executable
 
 - M .githooks/post-commit

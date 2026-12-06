@@ -10,6 +10,10 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 
 - `ZaraBotApplication`
 
+### admin
+
+- `AdminBot`: The operator's own Telegram bot (telegram.admin-token), separate from the user bot: it carries the admin console and every alert, notice and digest, and talks only to zara.admin-chat-id.
+
 ### api
 
 - `OperatorController`: Operator/testing API: trigger checks by hand, inspect subscriptions and metrics without waiting for timers or opening Telegram.
@@ -101,6 +105,10 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### (root)
 
 - `ZaraBotApplicationTests`
+
+### admin
+
+- `AdminBotTest`: The optional operator bot: enabled only with its own token and an admin chat, otherwise every operation is a silent no-op so the application runs without it.
 
 ### client
 

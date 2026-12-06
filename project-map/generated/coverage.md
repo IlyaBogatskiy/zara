@@ -4,22 +4,23 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 221 run, 0 failed, 0 skipped.
+Tests: 229 run, 0 failed, 0 skipped.
 
 ## Totals
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| INSTRUCTION | 9529 | 12190 | 78.2 |
-| BRANCH | 799 | 1200 | 66.6 |
-| LINE | 1852 | 2500 | 74.1 |
-| METHOD | 296 | 370 | 80.0 |
+| INSTRUCTION | 9672 | 12342 | 78.4 |
+| BRANCH | 825 | 1230 | 67.1 |
+| LINE | 1887 | 2536 | 74.4 |
+| METHOD | 307 | 381 | 80.6 |
 
 ## By package
 
 | Package | Line % | Branch % | Lines |
 |---|---|---|---|
 | (root) | 33.3 | n/a | 3 |
+| admin | 97.2 | 86.7 | 36 |
 | api | 0.0 | 0.0 | 33 |
 | cache | 34.8 | n/a | 23 |
 | client | 32.1 | 26.9 | 308 |
