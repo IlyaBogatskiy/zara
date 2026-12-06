@@ -4,6 +4,18 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 9d5f12d 2026-12-06 Add AdminBot: optional second Telegram bot for operator traffic
+
+- M project-map/generated/bean-graph.puml
+- M project-map/generated/bean-graph.svg
+- M project-map/generated/beans.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- A src/main/java/com/ibdev/bot/zara/admin/AdminBot.java
+- A src/test/java/com/ibdev/bot/zara/admin/AdminBotTest.java
+
 ## 0e2a500 2026-12-06 Admin bot split: design and implementation plan
 
 - A docs/superpowers/plans/2026-12-06-admin-bot.md

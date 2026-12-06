@@ -4,16 +4,16 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 229 run, 0 failed, 0 skipped.
+Tests: 231 run, 0 failed, 0 skipped.
 
 ## Totals
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| INSTRUCTION | 9672 | 12342 | 78.4 |
-| BRANCH | 825 | 1230 | 67.1 |
-| LINE | 1887 | 2536 | 74.4 |
-| METHOD | 307 | 381 | 80.6 |
+| INSTRUCTION | 9688 | 12300 | 78.8 |
+| BRANCH | 826 | 1224 | 67.5 |
+| LINE | 1895 | 2531 | 74.9 |
+| METHOD | 308 | 381 | 80.8 |
 
 ## By package
 
@@ -25,14 +25,14 @@ Tests: 229 run, 0 failed, 0 skipped.
 | cache | 34.8 | n/a | 23 |
 | client | 32.1 | 26.9 | 308 |
 | config | 98.7 | n/a | 79 |
-| notify | 86.7 | 74.6 | 332 |
+| notify | 90.5 | 78.2 | 327 |
 | scheduler | 82.5 | 82.3 | 445 |
 | service.page | 48.4 | 50.0 | 93 |
 | service.subscription | 88.6 | 67.3 | 220 |
 | storage | 17.9 | 25.0 | 28 |
 | storage.model | 100.0 | 100.0 | 29 |
 | telegram | 81.3 | 71.1 | 888 |
-| util | 78.9 | 62.5 | 19 |
+| util | 78.9 | 68.8 | 19 |
 
 ## Least covered classes
 
@@ -49,7 +49,7 @@ Tests: 229 run, 0 failed, 0 skipped.
 | ZaraBotApplication | 33.3 | 2 |
 | client.WebDriverFactory | 33.3 | 10 |
 | cache.ProductCardCache | 34.8 | 15 |
-| notify.AdminNotifier | 41.9 | 18 |
 | scheduler.SelectorCanary | 45.6 | 37 |
 | config.TelegramBotConfig | 50.0 | 1 |
 | client.ZaraApiClient | 51.9 | 52 |
+| util.ProductLinks | 66.7 | 3 |

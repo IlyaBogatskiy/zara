@@ -48,7 +48,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `AdminLifecycleNotifier`: Pings the admin chat when the bot starts and stops, so deploys, restarts and crash loops are visible (a burst of "started" pings is itself the crash-loop signal).
 - `AdminNotifier`: Operator alerts about technical problems (selector breakage and the like).
 - `DailyActivitySummaryReporter`: Once a day, sends the admin chat a "how the bot lived" summary: the current monitoring footprint (products, chats, size subscriptions) plus the day's user-facing event counts drained from ActivityStats.
-- `DailyLogDigestReporter`: Flushes the day's collected WARN/ERROR events (LogDigestCollector) to the admin Telegram chat as a text file, once a day (cron).
+- `DailyLogDigestReporter`: Flushes the day's collected WARN/ERROR events (LogDigestCollector) to the admin chat through the admin bot (AdminBot) as a text file, once a day (cron).
 - `LogDigestCollector`: A bounded in-memory Logback appender that captures every log event at level WARN or above (across all loggers) so a scheduled job can flush them once a day.
 - `NotifyEvent`: A single monitoring change destined for a chat.
 - `RecentEvents`: A small in-memory ring buffer of the most recent admin-visible events — user notifications the bot sent (appeared / sold out / price / whole) and operator alerts — so the admin can glance at "what happened recently" from the menu without waiting for the daily digest.

@@ -18,6 +18,7 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 - Package: `admin`
 - Type: `com.ibdev.bot.zara.admin.AdminBot`
 - Depends on: `zara-com.ibdev.bot.zara.config.ZaraProperties`
+- Used by: `adminNotifier`, `dailyLogDigestReporter`
 
 ### operatorController
 
@@ -50,7 +51,7 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 
 - Package: `com.pengrad.telegrambot`
 - Type: `com.pengrad.telegrambot.TelegramBot`
-- Used by: `adminNotifier`, `dailyLogDigestReporter`, `userNotifier`, `zaraTelegramListener`
+- Used by: `userNotifier`, `zaraTelegramListener`
 - Note: mocked in the export (Telegram is not contacted).
 
 ### telegramBotConfig
@@ -68,7 +69,7 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 
 - Package: `config`
 - Type: `com.ibdev.bot.zara.config.ZaraProperties`
-- Used by: `adminBot`, `adminCommandHandler`, `adminNotifier`, `adminStatusReporter`, `apiHealthTracker`, `chromeOptions`, `dailyActivitySummaryReporter`, `dailyLogDigestReporter`, `logDigestCollector`, `monitoringScheduler`, `pageServiceImpl`, `selectorCanary`, `webDriverFactory`, `zaraApiClient`, `zaraRestClient`
+- Used by: `adminBot`, `adminCommandHandler`, `adminStatusReporter`, `apiHealthTracker`, `chromeOptions`, `dailyActivitySummaryReporter`, `dailyLogDigestReporter`, `logDigestCollector`, `monitoringScheduler`, `pageServiceImpl`, `selectorCanary`, `webDriverFactory`, `zaraApiClient`, `zaraRestClient`
 
 ### zaraApiConfig
 
@@ -92,7 +93,7 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 
 - Package: `notify`
 - Type: `com.ibdev.bot.zara.notify.AdminNotifier`
-- Depends on: `recentEvents`, `telegramBot`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
+- Depends on: `adminBot`, `recentEvents`
 - Used by: `adminLifecycleNotifier`, `apiHealthTracker`, `dailyActivitySummaryReporter`, `monitoringScheduler`, `pageServiceImpl`, `selectorCanary`, `userNotifier`
 
 ### dailyActivitySummaryReporter
@@ -105,7 +106,7 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 
 - Package: `notify`
 - Type: `com.ibdev.bot.zara.notify.DailyLogDigestReporter`
-- Depends on: `logDigestCollector`, `telegramBot`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
+- Depends on: `adminBot`, `logDigestCollector`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
 
 ### logDigestCollector
 

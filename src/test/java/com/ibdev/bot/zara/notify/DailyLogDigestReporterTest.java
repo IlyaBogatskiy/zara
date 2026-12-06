@@ -1,5 +1,6 @@
 package com.ibdev.bot.zara.notify;
 
+import com.ibdev.bot.zara.admin.AdminBot;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.LogDigestCollector.Entry;
 import com.ibdev.bot.zara.notify.LogDigestCollector.Snapshot;
@@ -39,8 +40,7 @@ class DailyLogDigestReporterTest {
     void setUp() {
         properties = new ZaraProperties();
         properties.getLogDigest().setEnabled(true);
-        properties.setAdminChatId(555L);
-        reporter = new DailyLogDigestReporter(collector, telegramBot, properties);
+        reporter = new DailyLogDigestReporter(collector, new AdminBot(telegramBot, 555L), properties);
     }
 
     private static Entry entry(final String level, final String message) {
@@ -107,7 +107,7 @@ class DailyLogDigestReporterTest {
 
     @Test
     void flushLogsButDoesNotSendWhenNoAdminChatConfigured() {
-        properties.setAdminChatId(0L);
+        reporter = new DailyLogDigestReporter(collector, new AdminBot(telegramBot, 0L), properties);
         when(collector.drain()).thenReturn(new Snapshot(List.of(entry("ERROR", "boom")), 0));
 
         reporter.flush();

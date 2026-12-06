@@ -1,10 +1,9 @@
 package com.ibdev.bot.zara.notify;
 
+import com.ibdev.bot.zara.admin.AdminBot;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.LogDigestCollector.Entry;
 import com.ibdev.bot.zara.notify.LogDigestCollector.Snapshot;
-import com.pengrad.telegrambot.TelegramBot;
-import com.pengrad.telegrambot.request.SendDocument;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -16,10 +15,10 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Flushes the day's collected WARN/ERROR events ({@link LogDigestCollector}) to the admin Telegram
- * chat as a text file, once a day (cron). Nothing is sent on a clean day — the digest exists to
- * surface problems that no dedicated alert reported, so silence means "nothing to report". When no
- * admin chat is configured the digest is logged as produced-but-undeliverable instead of lost.
+ * Flushes the day's collected WARN/ERROR events ({@link LogDigestCollector}) to the admin chat through
+ * the admin bot ({@link AdminBot}) as a text file, once a day (cron). Nothing is sent on a clean day — the digest exists to
+ * surface problems that no dedicated alert reported, so silence means "nothing to report". When the
+ * admin bot is disabled the digest is logged as produced-but-undeliverable instead of lost.
  *
  * @author i.bogatskii
  */
@@ -32,7 +31,7 @@ public class DailyLogDigestReporter {
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final LogDigestCollector collector;
-    private final TelegramBot telegramBot;
+    private final AdminBot adminBot;
     private final ZaraProperties properties;
 
     /**
@@ -55,18 +54,15 @@ public class DailyLogDigestReporter {
 
         final var rendered = render(snapshot, Instant.now(), zoneId());
 
-        final var adminChatId = this.properties.getAdminChatId();
-        if (adminChatId == null || adminChatId == 0) {
-            log.info("Log digest produced ({} entries) but no zara.admin-chat-id is set — not delivered.\n{}",
+        if (!this.adminBot.isEnabled()) {
+            log.info("Log digest produced ({} entries) but the admin bot is disabled — not delivered.\n{}",
                     snapshot.entries().size(), rendered.body());
             return;
         }
 
         try {
-            this.telegramBot.execute(new SendDocument(adminChatId, rendered.body().getBytes(StandardCharsets.UTF_8))
-                    .fileName(rendered.fileName())
-                    .contentType("text/plain")
-                    .caption(rendered.caption()));
+            this.adminBot.sendDocument(rendered.body().getBytes(StandardCharsets.UTF_8),
+                    rendered.fileName(), rendered.caption());
         } catch (final Exception e) {
             log.error("Failed to deliver the daily log digest: {}", e.getMessage());
         }

@@ -1,6 +1,6 @@
 package com.ibdev.bot.zara.notify;
 
-import com.ibdev.bot.zara.config.ZaraProperties;
+import com.ibdev.bot.zara.admin.AdminBot;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.request.SendMessage;
 import org.junit.jupiter.api.Test;
@@ -22,10 +22,10 @@ class AdminNotifierTest {
     @Mock
     private TelegramBot telegramBot;
 
+    private final RecentEvents recentEvents = new RecentEvents();
+
     private AdminNotifier notifier(final Long adminChatId) {
-        final var props = new ZaraProperties();
-        props.setAdminChatId(adminChatId);
-        return new AdminNotifier(telegramBot, props, new RecentEvents());
+        return new AdminNotifier(new AdminBot(telegramBot, adminChatId), recentEvents);
     }
 
     @Test
@@ -49,5 +49,25 @@ class AdminNotifierTest {
         notifier.notice("nobody home");
 
         verify(telegramBot, never()).execute(any());
+    }
+
+    @Test
+    void alertIsSentThroughTheAdminBot() {
+        notifier(777L).alert("k", "selectors broke");
+
+        final var captor = ArgumentCaptor.forClass(SendMessage.class);
+        verify(telegramBot).execute(captor.capture());
+        assertThat(captor.getValue().getParameters())
+                .containsEntry("chat_id", 777L)
+                .containsEntry("text", "🔧 selectors broke");
+    }
+
+    @Test
+    void alertSurvivesAdminBotFailure() {
+        when(telegramBot.execute(any(SendMessage.class))).thenThrow(new RuntimeException("telegram down"));
+
+        notifier(777L).alert("k", "selectors broke");
+
+        assertThat(recentEvents.recent(10)).isNotEmpty();
     }
 }
