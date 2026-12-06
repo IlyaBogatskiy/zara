@@ -6,7 +6,8 @@ skinparam packageStyle rectangle
 
 actor "Telegram user" as user
 actor "Operator" as operator
-cloud "Telegram Bot API" as tg
+cloud "Telegram Bot API\n(user bot)" as tg
+cloud "Telegram Bot API\n(admin bot)" as tgAdmin
 cloud "Zara products-details JSON\n(Akamai-fronted)" as zapi
 cloud "zara.com product page" as zweb
 node "Selenium Grid / local Chrome" as selenium
@@ -15,11 +16,16 @@ folder "dumps/ (HTML + screenshot)" as dumps
 
 package "telegram" {
   [ZaraTelegramListener] as listener
-  [AdminCommandHandler] as adminCmd
-  [AdminStatusReporter] as adminStatus
   [SessionCache] as sessions
   [ScrapingExecutor] as executor
   [ChatDirectory] as chatDir
+}
+
+package "admin" {
+  [AdminBot] as adminBot
+  [AdminTelegramListener] as adminListener
+  [AdminCommandHandler] as adminCmd
+  [AdminStatusReporter] as adminStatus
 }
 
 package "cache" {
@@ -74,8 +80,12 @@ listener --> sessions : per-chat dialog state
 listener --> executor : card load off the updates thread
 executor --> cardCache : getOrLoad(productKey, link)
 listener --> subscriptions : subscribe / toggle / mode switch
-listener --> adminCmd : admin chat commands
-listener --> adminStatus : status screen
+operator --> tgAdmin : console (admin chat only)
+adminBot <--> tgAdmin : long-poll updates / replies
+adminListener --> adminBot : console replies
+adminListener --> adminCmd : stats, lists, search
+adminListener --> adminStatus : status / events screens
+adminListener --> chatDir : chat labels
 listener --> chatDir : remember chat names
 adminCmd --> subscriptions : read-only stats
 adminStatus --> monitor : status()
@@ -113,10 +123,10 @@ userNotifier --> tg : sendMessage (429 retry)
 userNotifier --> adminNotifier : delivery failed
 userNotifier --> stats : tally events
 userNotifier --> recent : record sent
-adminNotifier --> tg : operator alert to admin chat
+adminNotifier --> adminBot : operator alert to admin chat
 adminNotifier --> recent : record sent
 digestReporter --> digestCollector : drain WARN/ERROR
-digestReporter --> tg : SendDocument (daily)
+digestReporter --> adminBot : SendDocument (daily)
 summaryReporter --> stats : drain daily counts
 summaryReporter --> subscriptions : footprint
 summaryReporter --> adminNotifier : daily summary

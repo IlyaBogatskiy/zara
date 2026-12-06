@@ -11,12 +11,18 @@ participant "LegacyDataMigration" as migration
 participant "SubscriptionService" as subscriptions
 participant "AdminLifecycleNotifier" as lifecycle
 participant "AdminNotifier" as admin
+participant "AdminBot" as adminBot
+participant "AdminTelegramListener" as adminListener
 participant "Telegram Bot API" as tg
 
 == Bean creation ==
 ctx -> digest : @PostConstruct attach()\nappender on the root logger (WARN and above)
 ctx -> listener : @PostConstruct init()
-listener -> tg : setUpdatesListener: long polling starts
+listener -> tg : setUpdatesListener: user bot polling starts
+ctx -> adminBot : constructor: enabled only with admin token,\nadmin chat id and a token unlike the user bot's\n(else one WARN; alerts log-only)
+ctx -> adminListener : @PostConstruct init()
+adminListener -> adminBot : setUpdatesListener (only if enabled)
+adminBot -> tg : admin bot polling starts
 
 == Context refreshed: scheduling starts ==
 ctx -> monitor : first monitor() tick (fixedDelay, no initial delay)
@@ -33,11 +39,14 @@ ctx -> monitor : @Order(3) seedLastKnown()\nlast-known availability and price fr
 ctx -> lifecycle : @Order(20) onStartup()
 lifecycle -> subscriptions : product and chat counts
 lifecycle -> admin : notice("Бот запущен: N товаров, M чатов")
-admin -> tg : message to zara.admin-chat-id (if set)
+admin -> adminBot : sendText
+adminBot -> tg : message to zara.admin-chat-id (if enabled)
 
 == Shutdown ==
 ctx -> lifecycle : ContextClosedEvent onShutdown()
 lifecycle -> admin : notice("Бот останавливается")
+admin -> adminBot : sendText (before the bot stops)
+ctx -> adminBot : @PreDestroy stop()\nremoveGetUpdatesListener, shutdown
 ctx -> executor : @PreDestroy shutdown()
 ctx -> digest : @PreDestroy detach()
 @enduml

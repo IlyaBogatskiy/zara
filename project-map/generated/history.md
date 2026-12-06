@@ -4,6 +4,15 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## a13d116 2026-12-06 Read ZARA_REGULAR_BOT_TOKEN and ZARA_ADMIN_BOT_TOKEN
+
+- M .env.example
+- M README.md
+- M docker-compose.yaml
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/main/resources/application.yaml
+
 ## 8e9bd9b 2026-12-06 Move the admin console to the admin bot; user bot serves users only
 
 - M project-map/generated/bean-graph.puml

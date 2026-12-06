@@ -24,7 +24,8 @@ bot --> postgres : DB_URL jdbc:postgresql://postgres:5432/zara_bot
 bot --> selenium : ZARA_DRIVER_REMOTE_URL http://selenium:4444
 bot --> dumps : /app/dumps
 postgres --> pgdata : /var/lib/postgresql/data
-bot --> tg : long polling (TELEGRAM_BOT_TOKEN)
+bot --> tg : long polling: user bot (ZARA_REGULAR_BOT_TOKEN),\nadmin bot (ZARA_ADMIN_BOT_TOKEN, optional)
+operator --> tg : admin bot chat (ZARA_ADMIN_CHAT_ID only)
 bot --> zapi : HTTPS GET
 selenium --> zweb : headless Chrome
 
