@@ -13,6 +13,8 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### admin
 
 - `AdminBot`: The operator's own Telegram bot (telegram.admin-token), separate from the user bot: it carries the admin console and every alert, notice and digest, and talks only to zara.admin-chat-id.
+- `AdminCommandHandler`: Read-only operator commands exposed through the Telegram bot itself — the same stats the (unauthenticated, local-only) OperatorController serves, but gated behind zara.admin-chat-id so the operator can inspect who is monitoring what from their phone without opening any port.
+- `AdminStatusReporter`: Assembles the admin 🩺 status screen — a read-only ops snapshot pulling the otherwise-scattered telemetry into one view: last tick timing, the API→Selenium fallback rate, flap quarantine, and the relevant toggles.
 
 ### api
 
@@ -87,8 +89,6 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 
 ### telegram
 
-- `AdminCommandHandler`: Read-only operator commands exposed through the Telegram bot itself — the same stats the (unauthenticated, local-only) OperatorController serves, but gated behind zara.admin-chat-id so the operator can inspect who is monitoring what from their phone without opening any port.
-- `AdminStatusReporter`: Assembles the admin 🩺 status screen — a read-only ops snapshot pulling the otherwise-scattered telemetry into one view: last tick timing, the API→Selenium fallback rate, flap quarantine, and the relevant toggles.
 - `ChatDirectory`: In-memory chat → identity map, populated from incoming updates so the admin views can show who a chat is (@username / name) instead of a bare numeric id.
 - `ChatSession`
 - `ScrapingExecutor`: Dedicated pool for user-requested card loads: the Telegram updates thread never blocks on scraping (the Selenium fallback takes up to 30 s).
@@ -109,6 +109,8 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### admin
 
 - `AdminBotTest`: The optional operator bot: enabled only with its own token and an admin chat, otherwise every operation is a silent no-op so the application runs without it.
+- `AdminCommandHandlerTest`
+- `AdminStatusReporterTest`
 
 ### client
 
@@ -168,7 +170,5 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 
 ### telegram
 
-- `AdminCommandHandlerTest`
-- `AdminStatusReporterTest`
 - `ChatDirectoryTest`
 - `ZaraTelegramListenerTest`

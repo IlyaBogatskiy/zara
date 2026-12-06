@@ -1,5 +1,6 @@
-package com.ibdev.bot.zara.telegram;
+package com.ibdev.bot.zara.admin;
 
+import com.ibdev.bot.zara.telegram.ChatDirectory;
 import com.ibdev.bot.zara.client.PriceInfo;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.service.subscription.SubscriptionService;

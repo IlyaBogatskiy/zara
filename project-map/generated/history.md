@@ -4,6 +4,20 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 3f6226a 2026-12-06 Send operator alerts and the log digest through the admin bot
+
+- M project-map/generated/bean-graph.puml
+- M project-map/generated/bean-graph.svg
+- M project-map/generated/beans.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/notify/AdminNotifier.java
+- M src/main/java/com/ibdev/bot/zara/notify/DailyLogDigestReporter.java
+- M src/test/java/com/ibdev/bot/zara/notify/AdminNotifierTest.java
+- M src/test/java/com/ibdev/bot/zara/notify/DailyLogDigestReporterTest.java
+
 ## 9d5f12d 2026-12-06 Add AdminBot: optional second Telegram bot for operator traffic
 
 - M project-map/generated/bean-graph.puml

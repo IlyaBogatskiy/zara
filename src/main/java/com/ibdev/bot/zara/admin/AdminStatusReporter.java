@@ -1,4 +1,4 @@
-package com.ibdev.bot.zara.telegram;
+package com.ibdev.bot.zara.admin;
 
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.RecentEvents;

@@ -1,5 +1,7 @@
 package com.ibdev.bot.zara.telegram;
 
+import com.ibdev.bot.zara.admin.AdminCommandHandler;
+import com.ibdev.bot.zara.admin.AdminStatusReporter;
 import com.ibdev.bot.zara.cache.ProductCardCache;
 import com.ibdev.bot.zara.client.ProductCard;
 import com.ibdev.bot.zara.client.SizeInfo;

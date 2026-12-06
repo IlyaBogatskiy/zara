@@ -1,5 +1,6 @@
-package com.ibdev.bot.zara.telegram;
+package com.ibdev.bot.zara.admin;
 
+import com.ibdev.bot.zara.telegram.ChatDirectory;
 import com.ibdev.bot.zara.client.PriceInfo;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.service.subscription.SubscriptionService;
@@ -71,14 +72,14 @@ public class AdminCommandHandler {
     /**
      * Product keys for the admin menu's per-product buttons — insertion order of the active set.
      */
-    java.util.List<String> menuProductKeys() {
+    public java.util.List<String> menuProductKeys() {
         return new java.util.ArrayList<>(this.subscriptionService.activeProductKeys());
     }
 
     /**
      * Distinct chat ids (sorted) for the admin menu's per-chat buttons.
      */
-    java.util.List<Long> menuChatIds() {
+    public java.util.List<Long> menuChatIds() {
         final var chats = new java.util.TreeSet<Long>();
         for (final var key : this.subscriptionService.activeProductKeys()) {
             chats.addAll(this.subscriptionService.getSubscribersByProduct(key).keySet());
@@ -89,7 +90,7 @@ public class AdminCommandHandler {
     /**
      * Products whose key or name contains the query (case-insensitive).
      */
-    java.util.List<String> searchProductKeys(final String query) {
+    public java.util.List<String> searchProductKeys(final String query) {
         final var q = query == null ? "" : query.trim().toLowerCase();
         if (q.isEmpty()) {
             return java.util.List.of();
@@ -106,7 +107,7 @@ public class AdminCommandHandler {
     /**
      * Chats whose id or {@link ChatDirectory} label (@username / name) contains the query.
      */
-    java.util.List<Long> searchChatIds(final String query) {
+    public java.util.List<Long> searchChatIds(final String query) {
         final var q = query == null ? "" : query.trim().toLowerCase();
         if (q.isEmpty()) {
             return java.util.List.of();
@@ -120,7 +121,7 @@ public class AdminCommandHandler {
         return result;
     }
 
-    String help() {
+    public String help() {
         return """
                 🛠 Админ-команды:
                 /stats — сводка (товары, чаты, подписки)
@@ -135,7 +136,7 @@ public class AdminCommandHandler {
                 /events — последние события (уведомления и алерты)""";
     }
 
-    String overview() {
+    public String overview() {
         final var products = this.subscriptionService.activeProductKeys();
         final var chats = new java.util.HashSet<Long>();
         var sizes = 0;
@@ -195,7 +196,7 @@ public class AdminCommandHandler {
         return cap(body.toString());
     }
 
-    String productDetails(final String key) {
+    public String productDetails(final String key) {
         if (key.isBlank()) {
             return "Укажи ключ товара: /product <ключ>";
         }
@@ -240,7 +241,7 @@ public class AdminCommandHandler {
         return cap(body.toString());
     }
 
-    String chatDetails(final String argument) {
+    public String chatDetails(final String argument) {
         final long chatId;
         try {
             chatId = Long.parseLong(argument.trim());
@@ -265,7 +266,7 @@ public class AdminCommandHandler {
         return cap(body.toString());
     }
 
-    String nameOf(final String key) {
+    public String nameOf(final String key) {
         final var ref = this.subscriptionService.findProductRef(key);
         return ref == null ? "?" : ref.name();
     }

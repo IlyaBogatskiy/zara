@@ -9,6 +9,8 @@ package "(root)" {
 }
 package "admin" {
   [adminBot]
+  [adminCommandHandler]
+  [adminStatusReporter]
 }
 package "api" {
   [operatorController]
@@ -64,8 +66,6 @@ package "storage.repo" {
   [subscriptionRepository]
 }
 package "telegram" {
-  [adminCommandHandler]
-  [adminStatusReporter]
   [chatDirectory]
   [scrapingExecutor]
   [sessionCache]

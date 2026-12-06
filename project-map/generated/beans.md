@@ -20,6 +20,20 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 - Depends on: `zara-com.ibdev.bot.zara.config.ZaraProperties`
 - Used by: `adminNotifier`, `dailyLogDigestReporter`
 
+### adminCommandHandler
+
+- Package: `admin`
+- Type: `com.ibdev.bot.zara.admin.AdminCommandHandler`
+- Depends on: `chatDirectory`, `subscriptionService`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
+- Used by: `zaraTelegramListener`
+
+### adminStatusReporter
+
+- Package: `admin`
+- Type: `com.ibdev.bot.zara.admin.AdminStatusReporter`
+- Depends on: `apiHealthTracker`, `monitoringScheduler`, `recentEvents`, `subscriptionService`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
+- Used by: `zaraTelegramListener`
+
 ### operatorController
 
 - Package: `api`
@@ -196,20 +210,6 @@ Exported from a real application context by `ProjectMapExportTest`. Diagram of t
 - Type: `com.ibdev.bot.zara.storage.repo.SubscriptionRepository`
 - Depends on: `jpa.SubscriptionRepository.fragments#n`, `jpa.named-queries#n`, `jpaMappingContext`, `jpaSharedEM_entityManagerFactory`
 - Used by: `subscriptionService`
-
-### adminCommandHandler
-
-- Package: `telegram`
-- Type: `com.ibdev.bot.zara.telegram.AdminCommandHandler`
-- Depends on: `chatDirectory`, `subscriptionService`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
-- Used by: `zaraTelegramListener`
-
-### adminStatusReporter
-
-- Package: `telegram`
-- Type: `com.ibdev.bot.zara.telegram.AdminStatusReporter`
-- Depends on: `apiHealthTracker`, `monitoringScheduler`, `recentEvents`, `subscriptionService`, `zara-com.ibdev.bot.zara.config.ZaraProperties`
-- Used by: `zaraTelegramListener`
 
 ### chatDirectory
 
