@@ -4,6 +4,12 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 2849d2b 2026-12-05 Project map: make the post-commit hook executable
+
+- M .githooks/post-commit
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 810dd6d 2026-12-05 Project map: build the staged snapshot, gate on the export test, cap Maven time, sync index after commit
 
 - A .githooks/post-commit
