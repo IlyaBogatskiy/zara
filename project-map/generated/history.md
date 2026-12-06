@@ -4,6 +4,22 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 8e9bd9b 2026-12-06 Move the admin console to the admin bot; user bot serves users only
+
+- M project-map/generated/bean-graph.puml
+- M project-map/generated/bean-graph.svg
+- M project-map/generated/beans.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/admin/AdminCommandHandler.java
+- A src/main/java/com/ibdev/bot/zara/admin/AdminTelegramListener.java
+- M src/main/java/com/ibdev/bot/zara/telegram/ChatSession.java
+- M src/main/java/com/ibdev/bot/zara/telegram/ZaraTelegramListener.java
+- A src/test/java/com/ibdev/bot/zara/admin/AdminTelegramListenerTest.java
+- M src/test/java/com/ibdev/bot/zara/telegram/ZaraTelegramListenerTest.java
+
 ## 6f8a93e 2026-12-06 Move admin console helpers to the admin package
 
 - M project-map/generated/bean-graph.puml

@@ -1,6 +1,6 @@
 # Zara Size Tracker Bot — full stack in one command:
 #
-#   cp .env.example .env   # fill in TELEGRAM_BOT_TOKEN (and optionally the rest)
+#   cp .env.example .env   # fill in ZARA_REGULAR_BOT_TOKEN (and optionally the rest)
 #   docker compose up -d --build
 #
 # Services:
@@ -79,7 +79,7 @@ services:
         condition: service_healthy
     environment:
       # --- required ---
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?set TELEGRAM_BOT_TOKEN in .env}
+      ZARA_REGULAR_BOT_TOKEN: ${ZARA_REGULAR_BOT_TOKEN:?set ZARA_REGULAR_BOT_TOKEN in .env}
       # --- database (service name as the host) ---
       DB_URL: jdbc:postgresql://postgres:5432/zara_bot
       DB_USERNAME: ${POSTGRES_USER:-zara}
@@ -88,7 +88,8 @@ services:
       DB_DDL_AUTO: ${DB_DDL_AUTO:-update}
       # --- scraping: Selenium fallback goes to the container, not a local Chrome ---
       ZARA_DRIVER_REMOTE_URL: http://selenium:4444
-      # --- operator alerts (selector breakage etc.); 0 = log only ---
+      # --- separate admin bot: console + operator alerts; needs both, otherwise alerts are log-only ---
+      ZARA_ADMIN_BOT_TOKEN: ${ZARA_ADMIN_BOT_TOKEN:-}
       ZARA_ADMIN_CHAT_ID: ${ZARA_ADMIN_CHAT_ID:-0}
     ports:
       # operator API + Swagger UI (http://localhost:8100/swagger-ui.html).

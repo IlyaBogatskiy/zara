@@ -26,7 +26,7 @@ Telegram-бот, который следит за наличием размер�
 **Вариант 1 — Docker (всё включено, ничего ставить не нужно):**
 
 ```bash
-cp .env.example .env        # вписать TELEGRAM_BOT_TOKEN
+cp .env.example .env        # вписать ZARA_REGULAR_BOT_TOKEN
 docker compose up -d --build
 ```
 
@@ -39,11 +39,12 @@ docker compose up -d --build
 createdb zara_bot
 
 # 2. Переменные окружения (значения по умолчанию — в application.yaml)
-export TELEGRAM_BOT_TOKEN=<токен от @BotFather>
+export ZARA_REGULAR_BOT_TOKEN=<токен от @BotFather>
 export DB_URL=jdbc:postgresql://localhost:5432/zara_bot
 export DB_USERNAME=zara
 export DB_PASSWORD=zara_pass
-export ZARA_ADMIN_CHAT_ID=<ваш chatId для технических алертов>   # опционально
+export ZARA_ADMIN_BOT_TOKEN=<токен отдельного админского бота>   # опционально
+export ZARA_ADMIN_CHAT_ID=<ваш chatId: админский бот отвечает только ему>   # опционально
 
 # 3. Запуск
 ./mvnw spring-boot:run
@@ -68,7 +69,7 @@ export ZARA_ADMIN_CHAT_ID=<ваш chatId для технических алер�
 - **Связь внутри сети**: бот ходит в БД по `jdbc:postgresql://postgres:5432/zara_bot`, а в Selenium — по `ZARA_DRIVER_REMOTE_URL=http://selenium:4444` (имена сервисов как хосты).
 - **Тома (named volumes)**: `pgdata` — данные Postgres (переживают `docker compose down`, теряются только с `-v`); `dumps` — HTML+скриншоты при ошибках парсинга. Чтобы вытащить дампы на хост: `docker compose cp bot:/app/dumps ./dumps` (или заменить том на bind-mount `./dumps:/app/dumps`).
 - **Лимиты памяти**: postgres 512m, selenium 2g (+ `shm_size: 2g`, иначе Chrome падает на дефолтных 64 МБ `/dev/shm`), bot 768m.
-- **Переменные из `.env`**: обязательная `TELEGRAM_BOT_TOKEN`; опциональные `POSTGRES_USER`/`POSTGRES_PASSWORD` (по умолчанию `zara`/`zara_pass`) и `ZARA_ADMIN_CHAT_ID` (по умолчанию `0` — только лог).
+- **Переменные из `.env`**: обязательная `ZARA_REGULAR_BOT_TOKEN` (пользовательский бот); опциональные `POSTGRES_USER`/`POSTGRES_PASSWORD` (по умолчанию `zara`/`zara_pass`), `ZARA_ADMIN_BOT_TOKEN` и `ZARA_ADMIN_CHAT_ID` — отдельный админский бот с консолью и техническими алертами (без них алерты только в логе).
 
 ### Конфигурация (`zara.*` в application.yaml)
 
@@ -116,7 +117,7 @@ Availability checks go through **Zara's own JSON endpoint** (~0.5 s per product)
 **Option 1 — Docker (batteries included):**
 
 ```bash
-cp .env.example .env        # fill in TELEGRAM_BOT_TOKEN
+cp .env.example .env        # fill in ZARA_REGULAR_BOT_TOKEN
 docker compose up -d --build
 ```
 
@@ -127,11 +128,12 @@ This starts PostgreSQL, Chrome (the `selenium/standalone-chrome` container) and 
 ```bash
 createdb zara_bot
 
-export TELEGRAM_BOT_TOKEN=<token from @BotFather>
+export ZARA_REGULAR_BOT_TOKEN=<token from @BotFather>
 export DB_URL=jdbc:postgresql://localhost:5432/zara_bot
 export DB_USERNAME=zara
 export DB_PASSWORD=zara_pass
-export ZARA_ADMIN_CHAT_ID=<your chatId for technical alerts>   # optional
+export ZARA_ADMIN_BOT_TOKEN=<token of the separate admin bot>   # optional
+export ZARA_ADMIN_CHAT_ID=<your chatId: the only chat the admin bot serves>   # optional
 
 ./mvnw spring-boot:run
 ```
@@ -155,7 +157,7 @@ Details:
 - **In-network wiring**: the bot reaches the DB at `jdbc:postgresql://postgres:5432/zara_bot` and Selenium at `ZARA_DRIVER_REMOTE_URL=http://selenium:4444` (service names as hostnames).
 - **Named volumes**: `pgdata` — Postgres data (survives `docker compose down`, lost only with `-v`); `dumps` — HTML + screenshots on parsing failures. To pull dumps onto the host: `docker compose cp bot:/app/dumps ./dumps` (or swap the volume for a bind mount `./dumps:/app/dumps`).
 - **Memory limits**: postgres 512m, selenium 2g (plus `shm_size: 2g`, otherwise Chrome crashes on the default 64 MB `/dev/shm`), bot 768m.
-- **Variables from `.env`**: the required `TELEGRAM_BOT_TOKEN`; optional `POSTGRES_USER`/`POSTGRES_PASSWORD` (default `zara`/`zara_pass`) and `ZARA_ADMIN_CHAT_ID` (default `0` — log only).
+- **Variables from `.env`**: the required `ZARA_REGULAR_BOT_TOKEN` (the user bot); optional `POSTGRES_USER`/`POSTGRES_PASSWORD` (default `zara`/`zara_pass`), and `ZARA_ADMIN_BOT_TOKEN` + `ZARA_ADMIN_CHAT_ID` — a separate admin bot with the console and technical alerts (without them alerts go to the log only).
 
 ### Configuration (`zara.*` in application.yaml)
 
@@ -196,7 +198,7 @@ Architecture details: [`docs/CACHE_REDESIGN.md`](docs/CACHE_REDESIGN.md), backlo
 
 ### Brzi početak
 
-**Docker (sve uključeno):** `cp .env.example .env` (upišite `TELEGRAM_BOT_TOKEN`), zatim `docker compose up -d --build` — podižu se PostgreSQL, Chrome i bot.
+**Docker (sve uključeno):** `cp .env.example .env` (upišite `ZARA_REGULAR_BOT_TOKEN`), zatim `docker compose up -d --build` — podižu se PostgreSQL, Chrome i bot.
 
 #### Sastav compose stack-a
 
@@ -219,7 +221,7 @@ Architecture details: [`docs/CACHE_REDESIGN.md`](docs/CACHE_REDESIGN.md), backlo
 ```bash
 createdb zara_bot
 
-export TELEGRAM_BOT_TOKEN=<token od @BotFather>
+export ZARA_REGULAR_BOT_TOKEN=<token od @BotFather>
 export DB_URL=jdbc:postgresql://localhost:5432/zara_bot
 export DB_USERNAME=zara
 export DB_PASSWORD=zara_pass
@@ -246,7 +248,7 @@ Testovi bez spoljnih zavisnosti: `./mvnw test -Dtest=SubscriptionServiceIntegrat
 
 ### Brzi početak
 
-**Docker (sve uključeno):** `cp .env.example .env` (upišite `TELEGRAM_BOT_TOKEN`), zatim `docker compose up -d --build` — podižu se PostgreSQL, Chrome i bot.
+**Docker (sve uključeno):** `cp .env.example .env` (upišite `ZARA_REGULAR_BOT_TOKEN`), zatim `docker compose up -d --build` — podižu se PostgreSQL, Chrome i bot.
 
 #### Sastav compose stack-a
 
@@ -269,7 +271,7 @@ Testovi bez spoljnih zavisnosti: `./mvnw test -Dtest=SubscriptionServiceIntegrat
 ```bash
 createdb zara_bot
 
-export TELEGRAM_BOT_TOKEN=<token od @BotFather>
+export ZARA_REGULAR_BOT_TOKEN=<token od @BotFather>
 export DB_URL=jdbc:postgresql://localhost:5432/zara_bot
 export DB_USERNAME=zara
 export DB_PASSWORD=zara_pass

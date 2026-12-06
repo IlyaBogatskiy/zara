@@ -2,7 +2,8 @@ server:
   port: 8100
 ---
 telegram:
-  token: ${TELEGRAM_BOT_TOKEN}   # required; set via env / .env — no committed default (rotate any previously committed token)
+  token: ${ZARA_REGULAR_BOT_TOKEN}   # user bot; required; set via env / .env — no committed default (rotate any previously committed token)
+  admin-token: ${ZARA_ADMIN_BOT_TOKEN:}   # separate operator bot (console + alerts); blank = disabled, alerts go to the log only
 ---
 zara:
   monitor:
@@ -40,7 +41,7 @@ zara:
     cron: "0 55 23 * * *"    # 23:55 daily — end of day
     zone: ""                 # blank = JVM default zone
     max-entries: 5000        # ring-buffer cap; older WARN/ERROR dropped (count reported in the digest)
-  admin-chat-id: ${ZARA_ADMIN_CHAT_ID:0}   # operator chatId for alerts + daily log digest; 0 = log only
+  admin-chat-id: ${ZARA_ADMIN_CHAT_ID:0}   # operator chatId: the only chat the admin bot serves and alerts; 0 = admin bot disabled
   selectors:                 # Selenium-fallback CSS selectors — hotfix a Zara DOM change here without recompiling
     product-name: "h1[data-qa-qualifier='product-detail-info-name']"
     add-to-cart: "button[data-qa-action='add-to-cart']"
