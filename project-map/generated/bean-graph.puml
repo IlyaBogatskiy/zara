@@ -11,6 +11,7 @@ package "admin" {
   [adminBot]
   [adminCommandHandler]
   [adminStatusReporter]
+  [adminTelegramListener]
 }
 package "api" {
   [operatorController]
@@ -85,6 +86,10 @@ package "telegram" {
 [adminStatusReporter] --> [recentEvents]
 [adminStatusReporter] --> [subscriptionService]
 [adminStatusReporter] --> [zara-com.ibdev.bot.zara.config.ZaraProperties]
+[adminTelegramListener] --> [adminBot]
+[adminTelegramListener] --> [adminCommandHandler]
+[adminTelegramListener] --> [adminStatusReporter]
+[adminTelegramListener] --> [chatDirectory]
 [apiHealthTracker] --> [adminNotifier]
 [apiHealthTracker] --> [zara-com.ibdev.bot.zara.config.ZaraProperties]
 [chromeOptions] --> [webDriverConfig]
@@ -130,8 +135,6 @@ package "telegram" {
 [zaraApiClient] --> [zaraRestClient]
 [zaraRestClient] --> [zara-com.ibdev.bot.zara.config.ZaraProperties]
 [zaraRestClient] --> [zaraApiConfig]
-[zaraTelegramListener] --> [adminCommandHandler]
-[zaraTelegramListener] --> [adminStatusReporter]
 [zaraTelegramListener] --> [chatDirectory]
 [zaraTelegramListener] --> [productCardCache]
 [zaraTelegramListener] --> [scrapingExecutor]

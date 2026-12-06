@@ -4,6 +4,22 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 6f8a93e 2026-12-06 Move admin console helpers to the admin package
+
+- M project-map/generated/bean-graph.puml
+- M project-map/generated/bean-graph.svg
+- M project-map/generated/beans.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- R095 src/main/java/com/ibdev/bot/zara/telegram/AdminCommandHandler.java src/main/java/com/ibdev/bot/zara/admin/AdminCommandHandler.java
+- R099 src/main/java/com/ibdev/bot/zara/telegram/AdminStatusReporter.java src/main/java/com/ibdev/bot/zara/admin/AdminStatusReporter.java
+- M src/main/java/com/ibdev/bot/zara/telegram/ZaraTelegramListener.java
+- R098 src/test/java/com/ibdev/bot/zara/telegram/AdminCommandHandlerTest.java src/test/java/com/ibdev/bot/zara/admin/AdminCommandHandlerTest.java
+- R099 src/test/java/com/ibdev/bot/zara/telegram/AdminStatusReporterTest.java src/test/java/com/ibdev/bot/zara/admin/AdminStatusReporterTest.java
+- M src/test/java/com/ibdev/bot/zara/telegram/ZaraTelegramListenerTest.java
+
 ## 3f6226a 2026-12-06 Send operator alerts and the log digest through the admin bot
 
 - M project-map/generated/bean-graph.puml
