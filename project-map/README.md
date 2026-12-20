@@ -32,8 +32,8 @@ Generated files say "Do not edit by hand": the next commit overwrites them. The 
 | Diagram | Shows |
 |---|---|
 | [architecture](diagrams/architecture.svg) | Packages, key classes, real calls between them, and the external systems (Telegram, the Zara API behind Akamai, Selenium, PostgreSQL) |
-| [monitoring-tick](diagrams/monitoring-tick.svg) | One `MonitoringScheduler` tick: parallel scan, API first with the circuit breaker and Selenium fallback, debounce, burst-confirm, one report per chat, 429 retry |
-| [user-flow](diagrams/user-flow.svg) | Link → card load → full-lineup size picker → subscribe; report buttons → toast and removal of that item's buttons |
+| [monitoring-tick](diagrams/monitoring-tick.svg) | One `MonitoringScheduler` tick: parallel scan, API first with the circuit breaker (a 403 or Akamai challenge page is a block, not retried) and Selenium fallback (embedded page data first, CSS selectors last), debounce, burst-confirm, one report per chat, 429 retry |
+| [user-flow](diagrams/user-flow.svg) | Link → card load → full-lineup size picker (🟢 in stock, 🔴 out, 🟡 coming soon) → subscribe; report buttons → toast and removal of that item's buttons |
 | [subscription-states](diagrams/subscription-states.svg) | One tracked size: the `AWAIT_RESTOCK`/`WATCH_IN_STOCK`/closed row states, and the in-memory confirmed availability with debounce and quarantine |
 | [data-model](diagrams/data-model.svg) | The `products` and `subscriptions` tables from the JPA entities, plus the legacy tables |
 | [deployment](diagrams/deployment.svg) | The docker compose stack: services, images, ports bound to 127.0.0.1, volumes |

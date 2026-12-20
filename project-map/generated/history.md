@@ -4,6 +4,31 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## f18595a 2026-12-20 Add the zara.driver.headless toggle; show back_soon/coming_soon sizes as coming soon
+
+- M .env.example
+- M CHANGELOG.md
+- M CLAUDE.md
+- M docker-compose.yaml
+- M project-map/diagrams/deployment.puml
+- M project-map/diagrams/deployment.svg
+- M project-map/diagrams/user-flow.puml
+- M project-map/diagrams/user-flow.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/openapi.json
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ProductJsonParser.java
+- M src/main/java/com/ibdev/bot/zara/client/SizeInfo.java
+- M src/main/java/com/ibdev/bot/zara/config/WebDriverConfig.java
+- M src/main/java/com/ibdev/bot/zara/config/ZaraProperties.java
+- M src/main/java/com/ibdev/bot/zara/telegram/ZaraTelegramListener.java
+- M src/main/resources/application.yaml
+- A src/test/java/com/ibdev/bot/zara/client/ProductJsonParserTest.java
+- A src/test/java/com/ibdev/bot/zara/config/WebDriverConfigTest.java
+- M src/test/java/com/ibdev/bot/zara/telegram/ZaraTelegramListenerTest.java
+
 ## f602dba 2026-12-20 Selenium path reads the page's embedded product data before the CSS selectors; canary keeps checking the selectors
 
 - M CHANGELOG.md
