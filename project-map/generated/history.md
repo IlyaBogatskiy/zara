@@ -4,6 +4,22 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## f90e9b3 2026-12-06 Admin bot: surface rejected sends, retry rejected alerts, fix stale admin docs
+
+- M .env.example
+- M CLAUDE.md
+- M README.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/admin/AdminBot.java
+- M src/main/java/com/ibdev/bot/zara/admin/AdminCommandHandler.java
+- M src/main/java/com/ibdev/bot/zara/notify/AdminNotifier.java
+- M src/main/java/com/ibdev/bot/zara/notify/DailyLogDigestReporter.java
+- M src/test/java/com/ibdev/bot/zara/admin/AdminBotTest.java
+- M src/test/java/com/ibdev/bot/zara/notify/AdminNotifierTest.java
+
 ## 381db1c 2026-12-06 Document the admin bot split
 
 - M CHANGELOG.md

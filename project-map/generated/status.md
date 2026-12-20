@@ -10,12 +10,9 @@ Fingerprint: `src=c45130842c35c60c4be9608c6b0435a046049de7 pom=8d9a73dcde87e903f
 | coverage | fresh | 237 tests, 0 failed |
 | dependencies | fresh | |
 | structure | fresh | |
-| history | fresh | up to 381db1c |
+| history | fresh | up to f90e9b3 |
 | diagrams (svg) | fresh | |
 
 ## Diagrams that may lag behind the code
 
-Packages under src/main changed since the diagrams were last edited (381db1c):
-
-- com.ibdev.bot.zara.admin
-- com.ibdev.bot.zara.notify
+None.

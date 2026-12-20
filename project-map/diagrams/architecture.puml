@@ -124,6 +124,12 @@ userNotifier --> adminNotifier : delivery failed
 userNotifier --> stats : tally events
 userNotifier --> recent : record sent
 adminNotifier --> adminBot : operator alert to admin chat
+note on link
+  alert(key): one per 6 h per key;
+  a rejected send (ok=false, e.g. 403 before
+  the operator pressed /start) throws in AdminBot
+  and releases the throttle, so the next try resends
+end note
 adminNotifier --> recent : record sent
 digestReporter --> digestCollector : drain WARN/ERROR
 digestReporter --> adminBot : SendDocument (daily)
