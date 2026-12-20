@@ -4,6 +4,21 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 64ecee9 2026-12-20 Canary falls back to the page's embedded data while the API is blocked; document the Akamai cookie requirement
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M README.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/SelectorCanary.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/SelectorCanaryTest.java
+
 ## 002680e 2026-12-20 CHANGELOG: move the admin command menu entry into 2.0.0
 
 - M CHANGELOG.md

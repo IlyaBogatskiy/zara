@@ -103,6 +103,24 @@ class SelectorCanaryTest {
         verify(admin, never()).alert(anyString(), anyString());
     }
 
+    /**
+     * Chrome's own network error page says nothing about the selectors: the canary skips that run
+     * instead of alerting that they are outdated (a false alarm on 2026-12-20, ERR_CERT_VERIFIER_CHANGED).
+     */
+    @Test
+    void browserNetworkErrorIsNotReportedAsBrokenSelectors() {
+        final var driver = FakeZaraPage.chromeErrorPage("ERR_CERT_VERIFIER_CHANGED");
+        when(subscriptions.activeProductKeys()).thenReturn(Set.of("04938325"));
+        when(subscriptions.getProductRef("04938325")).thenReturn(new SubscriptionService.ProductRef(LINK, "polo"));
+        when(api.checkSizesAvailability(LINK)).thenThrow(new ZaraBlockedException("Zara API blocked: HTTP 403"));
+        when(drivers.create()).thenReturn(driver);
+        when(drivers.createWait(driver)).thenReturn(new WebDriverWait(driver, Duration.ofMillis(200)));
+
+        new SelectorCanary(subscriptions, api, drivers, admin, properties).checkSelectors();
+
+        verify(admin, never()).alert(anyString(), anyString());
+    }
+
     private static Map<String, Boolean> sizes(final Object... pairs) {
         final var map = new LinkedHashMap<String, Boolean>();
         for (int i = 0; i < pairs.length; i += 2) {

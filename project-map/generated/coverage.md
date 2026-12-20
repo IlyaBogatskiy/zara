@@ -4,16 +4,16 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 264 run, 0 failed, 0 skipped.
+Tests: 269 run, 0 failed, 0 skipped.
 
 ## Totals
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| INSTRUCTION | 10774 | 12883 | 83.6 |
-| BRANCH | 928 | 1306 | 71.1 |
-| LINE | 2147 | 2659 | 80.7 |
-| METHOD | 356 | 409 | 87.0 |
+| INSTRUCTION | 10905 | 12998 | 83.9 |
+| BRANCH | 935 | 1314 | 71.2 |
+| LINE | 2179 | 2686 | 81.1 |
+| METHOD | 362 | 414 | 87.4 |
 
 ## By package
 
@@ -23,10 +23,10 @@ Tests: 264 run, 0 failed, 0 skipped.
 | admin | 91.1 | 81.6 | 449 |
 | api | 0.0 | 0.0 | 33 |
 | cache | 34.8 | n/a | 23 |
-| client | 69.3 | 52.6 | 358 |
+| client | 72.4 | 54.4 | 381 |
 | config | 98.8 | 100.0 | 81 |
 | notify | 90.5 | 78.2 | 328 |
-| scheduler | 88.8 | 85.8 | 454 |
+| scheduler | 88.9 | 85.8 | 458 |
 | service.page | 48.4 | 50.0 | 93 |
 | service.subscription | 88.6 | 67.3 | 220 |
 | storage | 17.9 | 25.0 | 28 |
@@ -41,15 +41,15 @@ Tests: 264 run, 0 failed, 0 skipped.
 | api.OperatorController | 0.0 | 31 |
 | api.OperatorController.SubscribeRequest | 0.0 | 1 |
 | api.OperatorController.UnsubscribeRequest | 0.0 | 1 |
-| client.ZaraParsingException | 0.0 | 4 |
 | service.page.PageServiceImpl | 2.5 | 39 |
 | storage.LegacyDataMigration | 17.9 | 23 |
 | ZaraBotApplication | 33.3 | 2 |
 | client.WebDriverFactory | 33.3 | 10 |
 | cache.ProductCardCache | 34.8 | 15 |
 | client.PageDumper | 38.1 | 13 |
+| client.ZaraParsingException | 50.0 | 2 |
 | config.TelegramBotConfig | 50.0 | 1 |
-| client.ZaraPageClient | 59.1 | 61 |
+| client.ZaraPageClient | 65.9 | 58 |
 | telegram.ZaraTelegramListener | 74.5 | 124 |
 | telegram.ScrapingExecutor | 76.5 | 4 |
 | util.ProductLinks | 77.8 | 4 |

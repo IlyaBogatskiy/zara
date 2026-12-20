@@ -38,6 +38,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `ZaraApiClient`: Zara's own products-details JSON endpoint: fetching, block detection and the URL; the parsing itself lives in ProductJsonParser, shared with the Selenium path.
 - `ZaraBlockedException`: Zara's edge (Akamai) refused the request: an HTTP 403, or an HTTP 200 that carries a bot-challenge page instead of the JSON.
 - `ZaraPageClient`
+- `ZaraPageLoadException`: The browser could not load the product page at all and shows its own network error page (for example ERR_CERT_VERIFIER_CHANGED).
 - `ZaraParsingException`: The Zara page loaded but its structure was not recognized — almost certainly the CSS selectors or the markup changed.
 
 ### config
@@ -124,6 +125,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `ZaraApiClientBlockTest`: How the API client reacts when Akamai blocks it.
 - `ZaraApiClientParsingTest`: Offline coverage of the primary (JSON API) parse path against a saved real Zara response (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out).
 - `ZaraApiClientTest`
+- `ZaraPageClientDomTest`: The CSS-selector path against the failures seen live on 2026-12-20 in the Docker Chrome: an add-to-cart click that the page drops (about one load in ten; a second click opened the sizes popup at once), and Chrome's own network error page shown instead of the product.
 - `ZaraPageClientEmbeddedDataTest`: The Selenium path reads availability from the product data Zara embeds in every product page (window.zara.viewPayload.product, the same shape as the products-details API) and falls back to the CSS selectors only when that data is missing or has no matching color.
 
 ### config

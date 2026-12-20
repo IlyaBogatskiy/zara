@@ -7,6 +7,7 @@ import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.net.URI;
+import java.time.Duration;
 import java.util.*;
 import java.util.NoSuchElementException;
 
@@ -34,8 +35,26 @@ public class ZaraPageClient {
             + " return z && z.viewPayload && z.viewPayload.product"
             + " ? JSON.stringify(z.viewPayload.product) : null;";
 
+    /**
+     * How long the sizes popup gets after an add-to-cart click before the click counts as lost and is
+     * repeated. Live, the popup opens at once (0.0 s in 11 of 12 loads), and a lost click never opens it.
+     */
+    private static final Duration RECLICK_AFTER = Duration.ofSeconds(2);
+
+    private static final int MAX_ADD_CLICKS = 3;
+
+    /**
+     * Chrome's network error page has {@code <body class="neterror">} and the code in {@code .error-code};
+     * returns that code, or null on any other page.
+     */
+    private static final String NETWORK_ERROR_SCRIPT = "var b = document.body;"
+            + " if (!b || !b.classList.contains('neterror')) { return null; }"
+            + " var c = document.querySelector('.error-code');"
+            + " return (c && c.textContent.trim()) || 'neterror';";
+
     private final WebDriver webDriver;
     private final WebDriverWait webDriverWait;
+    private final Duration reclickAfter;
     private final ProductJsonParser parser = new ProductJsonParser();
 
     private final By productName;
@@ -58,6 +77,12 @@ public class ZaraPageClient {
      */
     public ZaraPageClient(final WebDriver webDriver, final WebDriverWait webDriverWait,
                           final ZaraProperties.Selectors selectors) {
+        this(webDriver, webDriverWait, selectors, RECLICK_AFTER);
+    }
+
+    ZaraPageClient(final WebDriver webDriver, final WebDriverWait webDriverWait,
+                   final ZaraProperties.Selectors selectors, final Duration reclickAfter) {
+        this.reclickAfter = reclickAfter;
         this.webDriver = webDriver;
         this.webDriverWait = webDriverWait;
         this.productName = By.cssSelector(selectors.getProductName());
@@ -76,7 +101,7 @@ public class ZaraPageClient {
      * from the DOM. The "product unavailable" page keeps its WHOLE sentinel either way.
      */
     public ProductCard loadProductCard(final String link) {
-        this.webDriver.get(link);
+        open(link);
 
         if (!isProductUnavailable()) {
             final var embedded = this.parser.toCard(readEmbeddedColor(link), link);
@@ -111,7 +136,7 @@ public class ZaraPageClient {
      * no clicking), falling back to the CSS selectors when that data is missing or has no linked color.
      */
     public ProductSnapshot checkSizesAvailability(final String link) {
-        this.webDriver.get(link);
+        open(link);
 
         if (isProductUnavailable()) {
             return new ProductSnapshot(Map.of(WHOLE.getSize(), false), null);
@@ -129,7 +154,7 @@ public class ZaraPageClient {
      * checks, so a selector breakage stays visible even while the embedded data hides it.
      */
     public ProductSnapshot checkSizesAvailabilityViaDom(final String link) {
-        this.webDriver.get(link);
+        open(link);
 
         if (isProductUnavailable()) {
             return new ProductSnapshot(Map.of(WHOLE.getSize(), false), null);
@@ -276,6 +301,12 @@ public class ZaraPageClient {
         );
     }
 
+    /**
+     * Clicks add-to-cart and waits for the size rows. A click that lands before the page's scripts are
+     * ready is silently dropped (about one load in ten in the Docker Chrome on 2026-12-20; a second
+     * click opened the popup at once), so when the rows have not appeared {@link #reclickAfter} after a
+     * click, the button is clicked again, up to {@link #MAX_ADD_CLICKS} clicks within the usual wait.
+     */
     private void openSizesPopup() {
         try {
             final var addButton = this.webDriverWait.until(driver -> {
@@ -289,18 +320,47 @@ public class ZaraPageClient {
 
             this.webDriverWait.until(driver -> addButton.isEnabled());
 
-            try {
-                addButton.click();
-            } catch (final ElementClickInterceptedException | StaleElementReferenceException e) {
-                ((JavascriptExecutor) this.webDriver).executeScript("arguments[0].click();", addButton);
-            }
-
-            this.webDriverWait.until(ExpectedConditions.presenceOfElementLocated(sizeRow));
+            clickAddToCart(addButton);
+            final var clicks = new int[]{1};
+            final var lastClick = new long[]{System.nanoTime()};
+            this.webDriverWait.until(driver -> {
+                if (!driver.findElements(sizeRow).isEmpty()) {
+                    return true;
+                }
+                if (clicks[0] < MAX_ADD_CLICKS && System.nanoTime() - lastClick[0] >= this.reclickAfter.toNanos()) {
+                    log.info("Sizes popup did not open after add-to-cart click {}, clicking again.", clicks[0]);
+                    clickAddToCart(addButton);
+                    clicks[0]++;
+                    lastClick[0] = System.nanoTime();
+                }
+                return false;
+            });
         } catch (final org.openqa.selenium.TimeoutException e) {
             PageDumper.dump(this.webDriver, "no-add-to-cart");
             throw new ZaraParsingException(
                     "Add-to-cart button or size list did not appear in time — selectors may be outdated.", e
             );
+        }
+    }
+
+    private void clickAddToCart(final WebElement addButton) {
+        try {
+            addButton.click();
+        } catch (final ElementClickInterceptedException | StaleElementReferenceException e) {
+            ((JavascriptExecutor) this.webDriver).executeScript("arguments[0].click();", addButton);
+        }
+    }
+
+    /**
+     * Opens the link and fails with {@link ZaraPageLoadException} when the browser shows its own network
+     * error page ({@code <body class="neterror">}, e.g. {@code ERR_CERT_VERIFIER_CHANGED}) instead of the
+     * product: otherwise the missing Zara markup would read as outdated selectors and alert the operator.
+     */
+    private void open(final String link) {
+        this.webDriver.get(link);
+        final var error = ((JavascriptExecutor) this.webDriver).executeScript(NETWORK_ERROR_SCRIPT);
+        if (error instanceof String code) {
+            throw new ZaraPageLoadException("Browser could not load " + link + ": " + code);
         }
     }
 
