@@ -21,6 +21,7 @@ ctx -> listener : @PostConstruct init()
 listener -> tg : setUpdatesListener: user bot polling starts
 ctx -> adminBot : constructor: enabled only with admin token,\nadmin chat id and a token unlike the user bot's\n(else one WARN; alerts log-only)
 ctx -> adminListener : @PostConstruct init()
+adminListener -> adminBot : setMyCommands scoped to the admin chat\n(only if enabled; a failure is logged, polling still starts)
 adminListener -> adminBot : setUpdatesListener (only if enabled)
 adminBot -> tg : admin bot polling starts
 

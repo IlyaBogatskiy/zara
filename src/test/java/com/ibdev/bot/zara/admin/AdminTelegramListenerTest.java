@@ -6,11 +6,14 @@ import com.ibdev.bot.zara.service.subscription.SubscriptionService;
 import com.ibdev.bot.zara.telegram.ChatDirectory;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
+import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.Update;
+import com.pengrad.telegrambot.model.botcommandscope.BotCommandsScopeChat;
 import com.pengrad.telegrambot.model.request.InlineKeyboardButton;
 import com.pengrad.telegrambot.model.request.InlineKeyboardMarkup;
 import com.pengrad.telegrambot.model.request.ReplyKeyboardMarkup;
 import com.pengrad.telegrambot.request.BaseRequest;
+import com.pengrad.telegrambot.request.SetMyCommands;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -88,10 +91,33 @@ class AdminTelegramListenerTest {
                 Update.class)));
     }
 
+    /**
+     * The console's replies, without the command menu registered once at startup.
+     */
     private List<BaseRequest> requests(final int atLeast) {
+        return allRequests(atLeast).stream()
+                .filter(r -> !(r instanceof SetMyCommands))
+                .toList();
+    }
+
+    private List<BaseRequest> allRequests(final int atLeast) {
         final var captor = ArgumentCaptor.forClass(BaseRequest.class);
         verify(adminTelegram, atLeast(atLeast)).execute(captor.capture());
         return captor.getAllValues();
+    }
+
+    private SetMyCommands registeredMenu() {
+        return allRequests(1).stream()
+                .filter(SetMyCommands.class::isInstance)
+                .map(SetMyCommands.class::cast)
+                .findFirst()
+                .orElseThrow(() -> new AssertionError("no SetMyCommands was sent"));
+    }
+
+    private List<String> menuCommands() {
+        return Arrays.stream((BotCommand[]) registeredMenu().getParameters().get("commands"))
+                .map(BotCommand::command)
+                .toList();
     }
 
     private InlineKeyboardMarkup markupOf(final BaseRequest<?, ?> request) {
@@ -407,7 +433,7 @@ class AdminTelegramListenerTest {
 
         processCallbackFrom(admin, STRANGER, "ADM_PRODUCTS");
 
-        verify(adminTelegram, never()).execute(any());
+        verify(adminTelegram, never()).execute(argThat(r -> !SetMyCommands.class.isInstance(r)));
         verifyNoInteractions(subscriptionService);
     }
 
@@ -416,6 +442,59 @@ class AdminTelegramListenerTest {
         newListener(new AdminBot(adminTelegram, 0L)).init();
 
         verify(adminTelegram, never()).setUpdatesListener(any());
+    }
+
+    @Test
+    void registersTheCommandMenuForTheAdminChatOnly() {
+        adminListener();
+
+        final var menu = registeredMenu();
+        assertThat(menuCommands()).containsExactly("stats", "products", "chats", "find", "status", "events", "help");
+        final var scope = (BotCommandsScopeChat) menu.getParameters().get("scope");
+        assertThat(scope.getChatId()).isEqualTo(CHAT);
+    }
+
+    @Test
+    void everyMenuCommandHasItsOwnView() {
+        stubAdminData();
+        when(adminStatusReporter.render()).thenReturn("🩺 Статус мониторинга");
+        when(adminStatusReporter.renderRecent()).thenReturn("🕓 Последние события:");
+        final var admin = adminListener();
+
+        for (final var command : menuCommands()) {
+            processText(admin, "/" + command);
+            assertThat(textOf(requests(1).getLast()))
+                    .as("/" + command)
+                    .doesNotStartWith("🛠 Админ-панель");
+        }
+    }
+
+    @Test
+    void bareFindPromptsThenNextMessageSearches() {
+        stubAdminData();
+        final var admin = adminListener();
+
+        processText(admin, "/find");
+        assertThat(textOf(requests(1).getLast())).contains("Введите запрос");
+
+        processText(admin, "курт");
+        assertThat(callbackDatas(markupOf(requests(2).getLast()))).contains("ADM_PRODUCT:K1");
+    }
+
+    @Test
+    void consoleStillStartsWhenTheCommandMenuIsRejected() {
+        when(adminTelegram.execute(any(SetMyCommands.class))).thenThrow(new IllegalStateException("network down"));
+
+        adminListener();
+
+        verify(adminTelegram).setUpdatesListener(any());
+    }
+
+    @Test
+    void disabledAdminBotRegistersNoCommandMenu() {
+        newListener(new AdminBot(adminTelegram, 0L)).init();
+
+        verify(adminTelegram, never()).execute(any());
     }
 
     @Test

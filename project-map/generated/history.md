@@ -4,6 +4,25 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 4edfea0 2026-12-20 Release 2.0.0: Java 25 and dependency updates
+
+- M .githooks/pre-commit
+- M AGENTS.md
+- M CHANGELOG.md
+- M CLAUDE.md
+- M Dockerfile
+- M README.md
+- M docker-compose.yaml
+- M pom.xml
+- M project-map/README.md
+- M project-map/diagrams/deployment.puml
+- M project-map/diagrams/deployment.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/dependencies.md
+- M project-map/generated/dependencies.txt
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## f6f71bd 2026-12-20 CHANGELOG: reconcile the admin console entries with the separate admin bot, add the rejected-send fix; diagrams: subscriptions menu in the user flow
 
 - M CHANGELOG.md

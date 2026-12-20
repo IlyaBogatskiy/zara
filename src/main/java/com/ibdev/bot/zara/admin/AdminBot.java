@@ -73,6 +73,10 @@ public class AdminBot {
         return this.bot != null && this.adminChatId != null && this.adminChatId != 0;
     }
 
+    public Long adminChatId() {
+        return this.adminChatId;
+    }
+
     public boolean isAdmin(final long chatId) {
         return isEnabled() && chatId == this.adminChatId;
     }

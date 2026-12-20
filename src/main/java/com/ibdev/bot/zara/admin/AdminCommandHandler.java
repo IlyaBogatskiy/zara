@@ -53,7 +53,7 @@ public class AdminCommandHandler {
         final var argument = parts.length > 1 ? parts[1].trim() : "";
 
         return switch (command) {
-            case "admin" -> Optional.of(help());
+            case "admin", "help" -> Optional.of(help());
             case "stats" -> Optional.of(overview());
             case "products" -> Optional.of(products());
             case "product" -> Optional.of(productDetails(argument));
@@ -128,7 +128,7 @@ public class AdminCommandHandler {
                 /product <ключ> — кто следит за товаром и за какими размерами
                 /chats — список чатов и сколько товаров каждый отслеживает
                 /chat <id> — что отслеживает конкретный чат
-                /find <текст> — поиск по товарам и чатам
+                /find <текст> — поиск по товарам и чатам (без текста — спросит запрос)
                 /fp <текст> — поиск только по товарам
                 /fc <текст> — поиск только по чатам
                 /status — состояние мониторинга (тик, API, флап, тумблеры)

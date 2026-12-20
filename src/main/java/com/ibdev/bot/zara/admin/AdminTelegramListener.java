@@ -2,14 +2,17 @@ package com.ibdev.bot.zara.admin;
 
 import com.ibdev.bot.zara.telegram.ChatDirectory;
 import com.pengrad.telegrambot.UpdatesListener;
+import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.model.CallbackQuery;
 import com.pengrad.telegrambot.model.Update;
+import com.pengrad.telegrambot.model.botcommandscope.BotCommandsScopeChat;
 import com.pengrad.telegrambot.model.request.InlineKeyboardButton;
 import com.pengrad.telegrambot.model.request.InlineKeyboardMarkup;
 import com.pengrad.telegrambot.model.request.KeyboardButton;
 import com.pengrad.telegrambot.model.request.ReplyKeyboardMarkup;
 import com.pengrad.telegrambot.request.EditMessageText;
 import com.pengrad.telegrambot.request.SendMessage;
+import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -55,7 +58,21 @@ public class AdminTelegramListener {
     private static final String ADM_BTN_EVENTS = "🕓 События";
     private static final String ADM_BTN_HELP = "ℹ️ Помощь";
     private static final int ADMIN_SEARCH_CAP = 20;
+    private static final String SEARCH_PROMPT = "🔎 Введите запрос: имя/ключ товара, @username или id чата.";
 
+    /**
+     * Telegram's command menu (the "Menu" button next to the input field). Only commands that work
+     * without an argument are listed, because tapping one sends it bare; {@code /product <key>},
+     * {@code /chat <id>}, {@code /fp} and {@code /fc} stay typed-only and are described in the help.
+     */
+    static final List<BotCommand> COMMAND_MENU = List.of(
+            new BotCommand("stats", "📊 Статистика"),
+            new BotCommand("products", "📦 Товары под мониторингом"),
+            new BotCommand("chats", "👤 Чаты и их подписки"),
+            new BotCommand("find", "🔎 Поиск товара или чата"),
+            new BotCommand("status", "🩺 Статус мониторинга"),
+            new BotCommand("events", "🕓 Последние события"),
+            new BotCommand("help", "ℹ️ Помощь"));
 
     private final AdminBot adminBot;
     private final AdminCommandHandler adminCommandHandler;
@@ -67,7 +84,26 @@ public class AdminTelegramListener {
     @PostConstruct
     public void init() {
         if (this.adminBot.isEnabled()) {
+            registerCommandMenu();
             this.adminBot.setUpdatesListener(this::onUpdates);
+        }
+    }
+
+    /**
+     * Publishes {@link #COMMAND_MENU} scoped to the admin chat, so nobody else sees the commands of a
+     * service bot. Telegram keeps the menu between restarts; re-sending it on every start keeps it in
+     * step with the code. A failure only costs the menu, never the console, so it is logged and skipped.
+     */
+    private void registerCommandMenu() {
+        try {
+            final var response = this.adminBot.execute(
+                    new SetMyCommands(COMMAND_MENU.toArray(BotCommand[]::new))
+                            .scope(new BotCommandsScopeChat(this.adminBot.adminChatId())));
+            if (response != null && !response.isOk()) {
+                log.warn("Admin bot command menu rejected by Telegram: {} {}", response.errorCode(), response.description());
+            }
+        } catch (final Exception e) {
+            log.warn("Admin bot command menu not registered: {}", e.getMessage());
         }
     }
 
@@ -146,9 +182,9 @@ public class AdminTelegramListener {
             send(chatId, this.adminStatusReporter.renderRecent(), adminEventsKeyboard());
             return;
         }
-        if (t.equals(ADM_BTN_SEARCH)) {
+        if (t.equals(ADM_BTN_SEARCH) || t.equalsIgnoreCase("/find")) {
             this.awaitingSearch = true;
-            send(chatId, "🔎 Введите запрос: имя/ключ товара, @username или id чата.");
+            send(chatId, SEARCH_PROMPT);
             return;
         }
         if (t.equals(ADM_BTN_HELP)) {
