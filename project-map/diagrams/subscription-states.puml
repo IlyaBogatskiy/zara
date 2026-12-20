@@ -40,6 +40,7 @@ note right of avail
   cooldown quarantines the size for flap-quarantine-ticks; restocks
   are reverted until it elapses and the admin chat is alerted.
   Optional confirm-restock-via-selenium can also revert a restock
-  the DOM says is not buyable.
+  Selenium says is not buyable ("product unavailable" page, or the
+  page's embedded product data / CSS fallback reading it out of stock).
 end note
 @enduml

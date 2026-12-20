@@ -43,6 +43,25 @@ note right of subs
 end note
 listener -> tg : watch plan
 
+== Subscriptions menu (stateless callbacks, survive a restart) ==
+user -> tg : "📌 Подписки" (reply keyboard)
+tg -> listener : text
+listener -> subs : getAllSubscribedSizes(chatId)
+listener -> tg : product list, one [SUB_OPEN:key] button per product
+user -> tg : SUB_OPEN:key
+tg -> listener : callback
+listener -> tg : edit: tracked sizes, [SUB_TOGGLE:key:size] per size,\n[SUB_ALL:key], [SUBS_MENU] back
+alt SUB_TOGGLE:key:size
+  listener -> subs : unsubscribe(size, USER_ACTION), re-render details
+else SUB_ALL:key
+  listener -> subs : unsubscribe(all sizes, USER_ACTION), back to the list
+end
+note right of listener
+  key and size travel in the callback data,
+  never in the session: buttons keep working
+  after a restart or session eviction
+end note
+
 == Report buttons (one message per chat per tick) ==
 tg -> user : 🔔 report with labelled button rows
 alt SizeAppeared: [SIZE_WATCH:key:size] or [SIZE_STOP:key:size]
