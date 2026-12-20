@@ -35,6 +35,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `SizeInfo`
 - `WebDriverFactory`: Creates WebDriver instances: a local ChromeDriver by default, or a RemoteWebDriver when zara.driver.remote-url points to a Selenium Grid / standalone-chrome container (the Docker Compose setup).
 - `ZaraApiClient`
+- `ZaraBlockedException`: Zara's edge (Akamai) refused the request: an HTTP 403, or an HTTP 200 that carries a bot-challenge page instead of the JSON.
 - `ZaraPageClient`
 - `ZaraParsingException`: The Zara page loaded but its structure was not recognized — almost certainly the CSS selectors or the markup changed.
 
@@ -117,6 +118,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### client
 
 - `WebDriverFactoryTest`: Guards the WebDriver page-load timeout wiring — the bound that keeps a hung Selenium scrape from blocking the single-threaded scheduler (the observed 50 s tick).
+- `ZaraApiClientBlockTest`: How the API client reacts when Akamai blocks it.
 - `ZaraApiClientParsingTest`: Offline coverage of the primary (JSON API) parse path against a saved real Zara response (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out).
 - `ZaraApiClientTest`
 

@@ -3,6 +3,7 @@ package com.ibdev.bot.zara.client;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
@@ -12,6 +13,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -37,6 +39,11 @@ public class ZaraApiClient {
      * low_on_stock still means the item can be bought (but flagged separately — see lowStockSizes).
      */
     private static final Set<String> IN_STOCK_VALUES = Set.of("in_stock", LOW_ON_STOCK);
+
+    /**
+     * Substrings that only an Akamai bot-challenge page contains, never the products-details JSON.
+     */
+    private static final List<String> CHALLENGE_MARKERS = List.of("bm-verify", "/_sec/verify");
 
     private final RestClient zaraRestClient;
     private final com.ibdev.bot.zara.config.ZaraProperties properties;
@@ -183,9 +190,11 @@ public class ZaraApiClient {
 
     /**
      * Finds the color node whose productId matches within a raw response body — the pure parse step,
-     * separated from fetching so it can be exercised offline against a saved JSON fixture.
+     * separated from fetching so it can be exercised offline against a saved JSON fixture. An Akamai
+     * challenge page served with HTTP 200 is reported as a block before any JSON parsing.
      */
     ColorMatch matchFromBody(final String body, final String colorProductId) {
+        requireNotChallenge(body);
         final var root = this.jsonMapper.readTree(body);
         if (root == null || !root.isArray() || root.isEmpty()) {
             log.info("Zara API returned no products for productId {}.", colorProductId);
@@ -205,7 +214,26 @@ public class ZaraApiClient {
     }
 
     /**
+     * Akamai answers a suspected bot with HTTP 200 and a small HTML page that runs a challenge script
+     * instead of the JSON. Its known markers are the {@code bm-verify} form and the {@code /_sec/verify}
+     * script; seeing either means the request was blocked, not that the payload is malformed.
+     */
+    private static void requireNotChallenge(final String body) {
+        if (body == null) {
+            return;
+        }
+        for (final var marker : CHALLENGE_MARKERS) {
+            if (body.contains(marker)) {
+                throw new ZaraBlockedException("Zara API blocked: Akamai challenge page (" + marker
+                        + ") instead of JSON");
+            }
+        }
+    }
+
+    /**
      * A single transient network failure must not drop the request into the heavy Selenium fallback.
+     * A 403 is Akamai refusing this client, not a transient failure: retrying it only doubles the cost
+     * of the block, so it surfaces at once as {@link ZaraBlockedException}.
      */
     private String fetchWithRetry(final String endpoint) {
         RestClientException lastFailure = null;
@@ -216,6 +244,8 @@ public class ZaraApiClient {
                         .uri(endpoint)
                         .retrieve()
                         .body(String.class);
+            } catch (final HttpClientErrorException.Forbidden e) {
+                throw new ZaraBlockedException("Zara API blocked: HTTP 403");
             } catch (final RestClientException e) {
                 lastFailure = e;
                 log.info("Zara API attempt {} failed: {}", attempt, e.getMessage());

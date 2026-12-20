@@ -4,6 +4,13 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 3baf1a5 2026-12-20 Project map: note admin-bot delivery semantics on the architecture diagram
+
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## f90e9b3 2026-12-06 Admin bot: surface rejected sends, retry rejected alerts, fix stale admin docs
 
 - M .env.example
