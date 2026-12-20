@@ -40,6 +40,7 @@ package "service.page" {
 package "client" {
   [ZaraApiClient] as apiClient
   [ZaraPageClient] as pageClient
+  [ProductJsonParser] as jsonParser
   [WebDriverFactory] as driverFactory
   [PageDumper] as dumper
 }
@@ -96,11 +97,13 @@ pageService --> apiClient : API first
 pageService --> apiHealth : record outcome, shouldTryApi()
 pageService --> driverFactory : Selenium fallback driver
 pageService --> pageClient : parse product DOM
-apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers
+apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers\n403 / challenge page = ZaraBlockedException
 driverFactory --> selenium : create driver
 pageClient --> selenium : drive page
 selenium --> zweb : load page
-pageClient --> dumper : unrecognized DOM
+apiClient --> jsonParser : parse products-details
+pageClient --> jsonParser : parse embedded viewPayload.product (first)
+pageClient --> dumper : unrecognized DOM (CSS fallback)
 dumper --> dumps : write dump
 
 monitor --> subscriptions : active watches, recordCheck, recordPrice
@@ -109,7 +112,8 @@ monitor --> userNotifier : one report per chat per tick
 monitor --> adminNotifier : stall, slow tick, flap
 canary --> subscriptions : pick a monitored product
 canary --> apiClient : reference snapshot
-canary --> driverFactory : Selenium snapshot
+canary --> driverFactory : Selenium driver
+canary --> pageClient : checkSizesAvailabilityViaDom (CSS selectors only)
 canary --> adminNotifier : selector disagreement
 apiHealth --> adminNotifier : API degraded
 

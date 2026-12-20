@@ -34,6 +34,11 @@ group scanProducts: pool of scan-threads, one scanProduct per product (inline fo
   else breaker open or API disabled
     page -> selenium : checkViaSelenium(link)
   end
+  note over selenium
+    Selenium reads window.zara.viewPayload.product first
+    (same JSON as the API, ProductJsonParser);
+    CSS selectors only when it is missing / lacks the color
+  end note
   page --> monitor : ProductSnapshot {sizes, price, lowStockSizes}
   alt snapshot empty
     monitor -> monitor : skip product (state unchanged, no alerts)

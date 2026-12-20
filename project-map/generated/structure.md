@@ -31,10 +31,11 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `PageDumper`: Saves the page HTML and a screenshot when parsing breaks — otherwise figuring out what exactly changed in Zara's markup is a blind exercise.
 - `PriceInfo`
 - `ProductCard`
+- `ProductJsonParser`: Parses Zara's product JSON into the bot's model.
 - `ProductSnapshot`
 - `SizeInfo`
 - `WebDriverFactory`: Creates WebDriver instances: a local ChromeDriver by default, or a RemoteWebDriver when zara.driver.remote-url points to a Selenium Grid / standalone-chrome container (the Docker Compose setup).
-- `ZaraApiClient`
+- `ZaraApiClient`: Zara's own products-details JSON endpoint: fetching, block detection and the URL; the parsing itself lives in ProductJsonParser, shared with the Selenium path.
 - `ZaraBlockedException`: Zara's edge (Akamai) refused the request: an HTTP 403, or an HTTP 200 that carries a bot-challenge page instead of the JSON.
 - `ZaraPageClient`
 - `ZaraParsingException`: The Zara page loaded but its structure was not recognized — almost certainly the CSS selectors or the markup changed.
@@ -61,7 +62,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### scheduler
 
 - `MonitoringScheduler`
-- `SelectorCanary`
+- `SelectorCanary`: Periodically cross-checks the Selenium CSS selectors against the JSON API on one monitored product.
 
 ### service.page
 
@@ -117,10 +118,12 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 
 ### client
 
+- `FakeZaraPage`: A scripted product page for Selenium-path tests, no browser involved.
 - `WebDriverFactoryTest`: Guards the WebDriver page-load timeout wiring — the bound that keeps a hung Selenium scrape from blocking the single-threaded scheduler (the observed 50 s tick).
 - `ZaraApiClientBlockTest`: How the API client reacts when Akamai blocks it.
 - `ZaraApiClientParsingTest`: Offline coverage of the primary (JSON API) parse path against a saved real Zara response (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out).
 - `ZaraApiClientTest`
+- `ZaraPageClientEmbeddedDataTest`: The Selenium path reads availability from the product data Zara embeds in every product page (window.zara.viewPayload.product, the same shape as the products-details API) and falls back to the CSS selectors only when that data is missing or has no matching color.
 
 ### config
 

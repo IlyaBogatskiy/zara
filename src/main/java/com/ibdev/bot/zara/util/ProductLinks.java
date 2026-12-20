@@ -28,4 +28,24 @@ public final class ProductLinks {
             return link;
         }
     }
+
+    /**
+     * The color's productId from the link's {@code v1} query param — what the products-details API
+     * and the page's embedded product data key a color by. Null when the link has no non-blank v1.
+     */
+    public static String colorProductId(final URI uri) {
+        final var query = uri.getQuery();
+        if (query == null) {
+            return null;
+        }
+
+        for (final var pair : query.split("&")) {
+            final var idx = pair.indexOf('=');
+            if (idx > 0 && "v1".equals(pair.substring(0, idx))) {
+                final var value = pair.substring(idx + 1);
+                return value.isBlank() ? null : value;
+            }
+        }
+        return null;
+    }
 }

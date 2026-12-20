@@ -4,6 +4,20 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 573643c 2026-12-20 Treat Akamai 403 and challenge pages as a block: ZaraBlockedException, no retry
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/monitoring-tick.puml
+- M project-map/diagrams/monitoring-tick.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraApiClient.java
+- A src/main/java/com/ibdev/bot/zara/client/ZaraBlockedException.java
+- A src/test/java/com/ibdev/bot/zara/client/ZaraApiClientBlockTest.java
+
 ## 3baf1a5 2026-12-20 Project map: note admin-bot delivery semantics on the architecture diagram
 
 - M project-map/diagrams/architecture.puml

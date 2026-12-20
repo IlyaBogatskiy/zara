@@ -21,8 +21,8 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 /**
  * How the API client reacts when Akamai blocks it. A block must surface as {@link ZaraBlockedException}
  * (so the log and the circuit breaker see "blocked", not a JSON parse error) and must not be retried;
- * a transient server error is still retried once. The challenge bodies are synthetic: they carry the
- * markers a real Akamai challenge page is known to contain, not a captured page.
+ * a transient server error is still retried once. The inline challenge bodies are minimal synthetic
+ * pages with one marker each; {@code fixtures/akamai-challenge.html} is a real captured one.
  *
  * @author i.bogatskii
  */
@@ -59,6 +59,21 @@ class ZaraApiClientBlockTest {
         assertThatThrownBy(() -> this.client.matchFromBody(challengeBody, COLOR_PRODUCT_ID))
                 .isInstanceOf(ZaraBlockedException.class)
                 .hasMessageContaining("challenge");
+    }
+
+    /**
+     * The real interstitial Akamai served on 2026-12-20 to a plain (non-browser) GET of a product page,
+     * tokens redacted: the markers the detection relies on must be present in the real thing.
+     */
+    @Test
+    void realCapturedChallengePageIsReportedAsBlock() throws Exception {
+        final String captured;
+        try (var in = getClass().getResourceAsStream("/fixtures/akamai-challenge.html")) {
+            captured = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        assertThatThrownBy(() -> this.client.matchFromBody(captured, COLOR_PRODUCT_ID))
+                .isInstanceOf(ZaraBlockedException.class);
     }
 
     @Test

@@ -1,0 +1,791 @@
+{
+ "id": 576263078,
+ "type": "Product",
+ "kind": "Wear",
+ "state": "visible",
+ "brand": {
+  "brandId": 1,
+  "brandGroupId": 1,
+  "brandGroupCode": "zara"
+ },
+ "name": "STRIPED EMBROIDERED KNIT POLO SHIRT",
+ "detail": {
+  "reference": "04938325-I2026",
+  "displayReference": "4938/325",
+  "colors": [
+   {
+    "id": "401",
+    "hexCode": "#000D18",
+    "productId": 576268995,
+    "name": "Navy blue",
+    "reference": "C04938325401000-I2026",
+    "stylingId": "0",
+    "xmedia": [
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "full",
+      "path": "/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p",
+      "name": "04938325401-p",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795232",
+      "allowedScreens": [
+       "large",
+       "small"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "p",
+       "assetId": "df7c60f8f0c14e28b5140e5816872217",
+       "deliveryUrl": "https://static.zara.net/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p/04938325401-p.jpg?ts=1796888795232",
+       "deliveryPath": "/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p/04938325401-p.jpg?ts=1796888795232"
+      },
+      "url": "https://static.zara.net/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p/04938325401-p.jpg?ts=1796888795232&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/meta.json?ts=1796888796317",
+      "order": 1
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1",
+      "name": "04938325401-a1",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888796627",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a1",
+       "assetId": "8fe43157cc134f2db37fb28e9b160860",
+       "deliveryUrl": "https://static.zara.net/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1/04938325401-a1.jpg?ts=1796888796627",
+       "deliveryPath": "/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1/04938325401-a1.jpg?ts=1796888796627"
+      },
+      "url": "https://static.zara.net/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1/04938325401-a1.jpg?ts=1796888796627&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/meta.json?ts=1796888797572",
+      "order": 2
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2",
+      "name": "04938325401-a2",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795778",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a2",
+       "assetId": "c314231baf754a3ea59aba6a38281972",
+       "deliveryUrl": "https://static.zara.net/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2/04938325401-a2.jpg?ts=1796888795778",
+       "deliveryPath": "/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2/04938325401-a2.jpg?ts=1796888795778"
+      },
+      "url": "https://static.zara.net/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2/04938325401-a2.jpg?ts=1796888795778&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/c314/231b/af754a3ea59a/ba6a38281972/meta.json?ts=1796888796935",
+      "order": 3
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3",
+      "name": "04938325401-a3",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795799",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a3",
+       "assetId": "03d6fc55c5614cce9afcf061e23bceba",
+       "deliveryUrl": "https://static.zara.net/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3/04938325401-a3.jpg?ts=1796888795799",
+       "deliveryPath": "/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3/04938325401-a3.jpg?ts=1796888795799"
+      },
+      "url": "https://static.zara.net/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3/04938325401-a3.jpg?ts=1796888795799&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/meta.json?ts=1796888796777",
+      "order": 4
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4",
+      "name": "04938325401-a4",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888794945",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a4",
+       "assetId": "8a80a59712fd442998cbdd7d78cc7413",
+       "deliveryUrl": "https://static.zara.net/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4/04938325401-a4.jpg?ts=1796888794945",
+       "deliveryPath": "/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4/04938325401-a4.jpg?ts=1796888794945"
+      },
+      "url": "https://static.zara.net/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4/04938325401-a4.jpg?ts=1796888794945&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/meta.json?ts=1796888796086",
+      "order": 5
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5",
+      "name": "04938325401-a5",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795878",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a5",
+       "assetId": "23ec0a57a96b4ad5ae1f8e4090fe1570",
+       "deliveryUrl": "https://static.zara.net/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5/04938325401-a5.jpg?ts=1796888795878",
+       "deliveryPath": "/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5/04938325401-a5.jpg?ts=1796888795878"
+      },
+      "url": "https://static.zara.net/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5/04938325401-a5.jpg?ts=1796888795878&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/meta.json?ts=1796888796863",
+      "order": 6
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1",
+      "name": "04938325401-e1",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811645239",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e1",
+       "assetId": "381f665067ec4061a8a964412d6ad32d",
+       "deliveryUrl": "https://static.zara.net/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1/04938325401-e1.jpg?ts=1796811645239",
+       "deliveryPath": "/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1/04938325401-e1.jpg?ts=1796811645239"
+      },
+      "url": "https://static.zara.net/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1/04938325401-e1.jpg?ts=1796811645239&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/meta.json?ts=1796811646306",
+      "order": 7
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2",
+      "name": "04938325401-e2",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811645227",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e2",
+       "assetId": "2f111164aaf944ec8b9dedd13ee0dafd",
+       "deliveryUrl": "https://static.zara.net/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2/04938325401-e2.jpg?ts=1796811645227",
+       "deliveryPath": "/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2/04938325401-e2.jpg?ts=1796811645227"
+      },
+      "url": "https://static.zara.net/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2/04938325401-e2.jpg?ts=1796811645227&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/meta.json?ts=1796811646314",
+      "order": 8
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3",
+      "name": "04938325401-e3",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811648067",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e3",
+       "assetId": "91add11496f941bda8dde099274d2dc4",
+       "deliveryUrl": "https://static.zara.net/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3/04938325401-e3.jpg?ts=1796811648067",
+       "deliveryPath": "/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3/04938325401-e3.jpg?ts=1796811648067"
+      },
+      "url": "https://static.zara.net/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3/04938325401-e3.jpg?ts=1796811648067&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/meta.json?ts=1796811649244",
+      "order": 9
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4",
+      "name": "04938325401-e4",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811646610",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e4",
+       "assetId": "42275394156f45b2ad618cf5ff7ecd72",
+       "deliveryUrl": "https://static.zara.net/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4/04938325401-e4.jpg?ts=1796811646610",
+       "deliveryPath": "/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4/04938325401-e4.jpg?ts=1796811646610"
+      },
+      "url": "https://static.zara.net/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4/04938325401-e4.jpg?ts=1796811646610&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/meta.json?ts=1796811647704",
+      "order": 10
+     }
+    ],
+    "shopcartMedia": [
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1",
+      "name": "04938325401-f1",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811644959",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "f1",
+       "assetId": "322c5e8de6f0450d941d9d1d397e3fde",
+       "deliveryUrl": "https://static.zara.net/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1/04938325401-f1.jpg?ts=1796811644959",
+       "deliveryPath": "/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1/04938325401-f1.jpg?ts=1796811644959"
+      },
+      "url": "https://static.zara.net/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1/04938325401-f1.jpg?ts=1796811644959&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/meta.json?ts=1796811645910"
+     }
+    ],
+    "colorSelectorMedias": [
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1",
+      "name": "04938325401-f1",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811644959",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "f1",
+       "assetId": "322c5e8de6f0450d941d9d1d397e3fde",
+       "deliveryUrl": "https://static.zara.net/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1/04938325401-f1.jpg?ts=1796811644959",
+       "deliveryPath": "/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1/04938325401-f1.jpg?ts=1796811644959"
+      },
+      "url": "https://static.zara.net/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/04938325401-f1/04938325401-f1.jpg?ts=1796811644959&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/322c/5e8d/e6f0450d941d/9d1d397e3fde/meta.json?ts=1796811645910"
+     }
+    ],
+    "price": 3995,
+    "sizes": [
+     {
+      "availability": "in_stock",
+      "equivalentSizeId": 125,
+      "id": 97,
+      "name": "S-M",
+      "price": 3995,
+      "reference": "0493832540197-I2026",
+      "sku": 576263079,
+      "attributes": [
+       {
+        "type": "Valued",
+        "identifier": "CONFECTION",
+        "name": "CONFECTION",
+        "values": [
+         "CN"
+        ],
+        "properties": {}
+       },
+       {
+        "type": "Mark",
+        "identifier": "PACKAGING",
+        "name": "PACKAGING",
+        "values": [],
+        "properties": {}
+       }
+      ],
+      "demand": "DEMAND_REGULAR"
+     },
+     {
+      "availability": "coming_soon",
+      "equivalentSizeId": 131,
+      "id": 96,
+      "name": "L-XL",
+      "price": 3995,
+      "reference": "0493832540196-I2026",
+      "sku": 576263080,
+      "attributes": [
+       {
+        "type": "Valued",
+        "identifier": "CONFECTION",
+        "name": "CONFECTION",
+        "values": [
+         "CN"
+        ],
+        "properties": {}
+       },
+       {
+        "type": "Mark",
+        "identifier": "PACKAGING",
+        "name": "PACKAGING",
+        "values": [],
+        "properties": {}
+       }
+      ],
+      "demand": "DEMAND_REGULAR"
+     }
+    ],
+    "description": "Model height: 188 cm\n\nRelaxed fit polo shirt in textured knit. Regular collar with front button fastening and long sleeve. Contrast embroidered detail on the front and back. Ribbed trims.",
+    "rawDescription": "Model height: 188 cm<br/><br/>Relaxed fit polo shirt in textured knit. Regular collar with front button fastening and long sleeve. Contrast embroidered detail on the front and back. Ribbed trims.",
+    "extraInfo": {
+     "isStockInStoresAvailable": true,
+     "highlightPrice": false,
+     "editorialxMedias": [],
+     "extraDetailSections": []
+    },
+    "customizations": [],
+    "tagTypes": [
+     {
+      "displayName": "NEW",
+      "type": "NEW"
+     }
+    ],
+    "attributes": [
+     {
+      "type": "Smart_tag",
+      "identifier": "TAG_UPPERBODY_LAYERS_3_LAYERS",
+      "name": "UPPERBODY_LAYERS",
+      "values": [],
+      "properties": {
+       "probability": "1.0",
+       "source": "GROUP",
+       "type": "LAYERS",
+       "typeProbability": "1.0"
+      }
+     }
+    ],
+    "relations": [
+     {
+      "ids": [
+       580360594,
+       545485816,
+       606446093,
+       597294523,
+       503651503,
+       605310827,
+       605310771,
+       566197570,
+       605295137,
+       604594937
+      ],
+      "type": "PACMAN-LOOK"
+     }
+    ],
+    "pricing": {
+     "price": {
+      "value": 3995,
+      "currency": {
+       "code": "EUR",
+       "exponent": -2
+      }
+     }
+    },
+    "mainImgs": [
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "full",
+      "path": "/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p",
+      "name": "04938325401-p",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795232",
+      "allowedScreens": [
+       "large",
+       "small"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "p",
+       "assetId": "df7c60f8f0c14e28b5140e5816872217",
+       "deliveryUrl": "https://static.zara.net/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p/04938325401-p.jpg?ts=1796888795232",
+       "deliveryPath": "/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p/04938325401-p.jpg?ts=1796888795232"
+      },
+      "url": "https://static.zara.net/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/04938325401-p/04938325401-p.jpg?ts=1796888795232&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/df7c/60f8/f0c14e28b514/0e5816872217/meta.json?ts=1796888796317",
+      "order": 1
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1",
+      "name": "04938325401-a1",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888796627",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a1",
+       "assetId": "8fe43157cc134f2db37fb28e9b160860",
+       "deliveryUrl": "https://static.zara.net/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1/04938325401-a1.jpg?ts=1796888796627",
+       "deliveryPath": "/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1/04938325401-a1.jpg?ts=1796888796627"
+      },
+      "url": "https://static.zara.net/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/04938325401-a1/04938325401-a1.jpg?ts=1796888796627&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/8fe4/3157/cc134f2db37f/b28e9b160860/meta.json?ts=1796888797572",
+      "order": 2
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2",
+      "name": "04938325401-a2",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795778",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a2",
+       "assetId": "c314231baf754a3ea59aba6a38281972",
+       "deliveryUrl": "https://static.zara.net/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2/04938325401-a2.jpg?ts=1796888795778",
+       "deliveryPath": "/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2/04938325401-a2.jpg?ts=1796888795778"
+      },
+      "url": "https://static.zara.net/assets/public/c314/231b/af754a3ea59a/ba6a38281972/04938325401-a2/04938325401-a2.jpg?ts=1796888795778&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/c314/231b/af754a3ea59a/ba6a38281972/meta.json?ts=1796888796935",
+      "order": 3
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3",
+      "name": "04938325401-a3",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795799",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a3",
+       "assetId": "03d6fc55c5614cce9afcf061e23bceba",
+       "deliveryUrl": "https://static.zara.net/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3/04938325401-a3.jpg?ts=1796888795799",
+       "deliveryPath": "/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3/04938325401-a3.jpg?ts=1796888795799"
+      },
+      "url": "https://static.zara.net/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/04938325401-a3/04938325401-a3.jpg?ts=1796888795799&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/03d6/fc55/c5614cce9afc/f061e23bceba/meta.json?ts=1796888796777",
+      "order": 4
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4",
+      "name": "04938325401-a4",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888794945",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a4",
+       "assetId": "8a80a59712fd442998cbdd7d78cc7413",
+       "deliveryUrl": "https://static.zara.net/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4/04938325401-a4.jpg?ts=1796888794945",
+       "deliveryPath": "/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4/04938325401-a4.jpg?ts=1796888794945"
+      },
+      "url": "https://static.zara.net/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/04938325401-a4/04938325401-a4.jpg?ts=1796888794945&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/8a80/a597/12fd442998cb/dd7d78cc7413/meta.json?ts=1796888796086",
+      "order": 5
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "other",
+      "path": "/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5",
+      "name": "04938325401-a5",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796888795878",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "a5",
+       "assetId": "23ec0a57a96b4ad5ae1f8e4090fe1570",
+       "deliveryUrl": "https://static.zara.net/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5/04938325401-a5.jpg?ts=1796888795878",
+       "deliveryPath": "/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5/04938325401-a5.jpg?ts=1796888795878"
+      },
+      "url": "https://static.zara.net/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/04938325401-a5/04938325401-a5.jpg?ts=1796888795878&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/23ec/0a57/a96b4ad5ae1f/8e4090fe1570/meta.json?ts=1796888796863",
+      "order": 6
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1",
+      "name": "04938325401-e1",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811645239",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e1",
+       "assetId": "381f665067ec4061a8a964412d6ad32d",
+       "deliveryUrl": "https://static.zara.net/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1/04938325401-e1.jpg?ts=1796811645239",
+       "deliveryPath": "/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1/04938325401-e1.jpg?ts=1796811645239"
+      },
+      "url": "https://static.zara.net/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/04938325401-e1/04938325401-e1.jpg?ts=1796811645239&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/381f/6650/67ec4061a8a9/64412d6ad32d/meta.json?ts=1796811646306",
+      "order": 7
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2",
+      "name": "04938325401-e2",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811645227",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e2",
+       "assetId": "2f111164aaf944ec8b9dedd13ee0dafd",
+       "deliveryUrl": "https://static.zara.net/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2/04938325401-e2.jpg?ts=1796811645227",
+       "deliveryPath": "/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2/04938325401-e2.jpg?ts=1796811645227"
+      },
+      "url": "https://static.zara.net/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/04938325401-e2/04938325401-e2.jpg?ts=1796811645227&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/2f11/1164/aaf944ec8b9d/edd13ee0dafd/meta.json?ts=1796811646314",
+      "order": 8
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3",
+      "name": "04938325401-e3",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811648067",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e3",
+       "assetId": "91add11496f941bda8dde099274d2dc4",
+       "deliveryUrl": "https://static.zara.net/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3/04938325401-e3.jpg?ts=1796811648067",
+       "deliveryPath": "/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3/04938325401-e3.jpg?ts=1796811648067"
+      },
+      "url": "https://static.zara.net/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/04938325401-e3/04938325401-e3.jpg?ts=1796811648067&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/91ad/d114/96f941bda8dd/e099274d2dc4/meta.json?ts=1796811649244",
+      "order": 9
+     },
+     {
+      "datatype": "xmedia",
+      "set": 2,
+      "type": "image",
+      "kind": "plain",
+      "path": "/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4",
+      "name": "04938325401-e4",
+      "width": 2048,
+      "height": 3072,
+      "timestamp": "1796811646610",
+      "allowedScreens": [
+       "small",
+       "large"
+      ],
+      "gravity": "top",
+      "extraInfo": {
+       "originalName": "e4",
+       "assetId": "42275394156f45b2ad618cf5ff7ecd72",
+       "deliveryUrl": "https://static.zara.net/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4/04938325401-e4.jpg?ts=1796811646610",
+       "deliveryPath": "/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4/04938325401-e4.jpg?ts=1796811646610"
+      },
+      "url": "https://static.zara.net/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/04938325401-e4/04938325401-e4.jpg?ts=1796811646610&w={width}",
+      "metaUrl": "https://static.zara.net/assets/public/4227/5394/156f45b2ad61/8cf5ff7ecd72/meta.json?ts=1796811647704",
+      "order": 10
+     }
+    ],
+    "priceUnavailable": false
+   }
+  ],
+  "colorSelectorLabel": "Colour",
+  "detailedComposition": {
+   "parts": [
+    {
+     "description": "OUTER SHELL",
+     "areas": [],
+     "components": [
+      {
+       "material": "polyester",
+       "percentage": "72%"
+      },
+      {
+       "material": "acrylic",
+       "percentage": "23%"
+      },
+      {
+       "material": "wool",
+       "percentage": "4%"
+      },
+      {
+       "material": "elastane",
+       "percentage": "1%"
+      }
+     ],
+     "microcontents": [],
+     "reinforcements": []
+    }
+   ],
+   "exceptions": []
+  },
+  "relatedProducts": []
+ },
+ "section": 2,
+ "sectionName": "MAN",
+ "familyId": 82,
+ "familyName": "JERSEY",
+ "subfamilyId": 12498,
+ "subfamilyName": "F. Jersey",
+ "extraInfo": {
+  "isSizeRecommender": true,
+  "hasSpecialReturnConditions": false,
+  "isNonReturnable": false,
+  "hasInteractiveSizeGuide": true,
+  "extraDetailTitle": "Composition, care & origin",
+  "isBracketingRestricted": true,
+  "hasTipsOnExtraDetail": true,
+  "highlightPrice": false,
+  "isRecommendedCarouselEnabled": true,
+  "isVirtualTryOnSupported": true,
+  "hasPackagingInfo": true,
+  "packagingSectionTitle": "PACKAGING",
+  "extraDetailSections": []
+ },
+ "seo": {
+  "keyword": "striped-embroidered-knit-polo",
+  "description": "Model height: 188 cm<br/><br/>Relaxed fit polo shirt in textured knit. Regular collar with front button fastening and long sleeve. Contrast embroidered detail on the front and back. Ribbed trims.",
+  "breadCrumb": [
+   {
+    "text": "STRIPED EMBROIDERED KNIT POLO SHIRT",
+    "id": 0
+   }
+  ],
+  "seoProductId": "04938325",
+  "discernProductId": 576268995,
+  "keyWordI18n": [
+   {
+    "langId": -1,
+    "keyword": "striped-embroidered-knit-polo"
+   },
+   {
+    "langId": 370,
+    "keyword": "pletena-polo-majica-na-pruge-sa-vezom"
+   }
+  ],
+  "irrelevant": true
+ },
+ "firstVisibleDate": "2026-12-14T00:15:00Z",
+ "attributes": [
+  {
+   "type": "Valued",
+   "identifier": "PACMAN_PRODUCT_DATA",
+   "name": "PACMAN_PRODUCT_DATA",
+   "values": [],
+   "properties": {
+    "productId": "P:575659789",
+    "productLineId": "a4c027a3-44d8-48db-a104-0c93f51586b9:punto"
+   }
+  }
+ ],
+ "sizeGuide": {
+  "enabled": true
+ },
+ "sizeSystem": "13764",
+ "xmedia": [],
+ "productTag": []
+}

@@ -1,11 +1,26 @@
 package com.ibdev.bot.zara.scheduler;
 
+import com.ibdev.bot.zara.client.FakeZaraPage;
+import com.ibdev.bot.zara.client.ProductSnapshot;
+import com.ibdev.bot.zara.client.WebDriverFactory;
+import com.ibdev.bot.zara.client.ZaraApiClient;
+import com.ibdev.bot.zara.config.ZaraProperties;
+import com.ibdev.bot.zara.notify.AdminNotifier;
+import com.ibdev.bot.zara.service.subscription.SubscriptionService;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 /**
  * Behaviour spec for the Selenium ↔ API cross-check decision (SelectorCanary.evaluate).
@@ -28,6 +43,33 @@ class SelectorCanaryTest {
             map.put((String) pairs[i], (Boolean) pairs[i + 1]);
         }
         return map;
+    }
+
+    /**
+     * The canary exists to catch broken CSS selectors, so it must read the DOM even though the
+     * Selenium path now prefers the page's embedded product data. Here the API and the DOM agree
+     * (M in stock, L out) while the embedded data lists other sizes: reading the embedded data would
+     * raise a false mismatch, reading the DOM stays silent.
+     */
+    @Test
+    void checksTheSelectorsNotTheEmbeddedData() {
+        final var link = "https://www.zara.com/me/en/striped-embroidered-knit-polo-p04938325.html?v1=576268995";
+        final var properties = new ZaraProperties();
+        final var subscriptions = mock(SubscriptionService.class);
+        final var api = mock(ZaraApiClient.class);
+        final var drivers = mock(WebDriverFactory.class);
+        final var admin = mock(AdminNotifier.class);
+        final var driver = FakeZaraPage.driver(properties.getSelectors(), FakeZaraPage.viewPayloadFixture());
+        when(subscriptions.activeProductKeys()).thenReturn(Set.of("04938325"));
+        when(subscriptions.getProductRef("04938325")).thenReturn(new SubscriptionService.ProductRef(link, "polo"));
+        when(api.checkSizesAvailability(link))
+                .thenReturn(new ProductSnapshot(sizes("M", true, "L", false, WHOLE, true), null));
+        when(drivers.create()).thenReturn(driver);
+        when(drivers.createWait(driver)).thenReturn(new WebDriverWait(driver, Duration.ofMillis(200)));
+
+        new SelectorCanary(subscriptions, api, drivers, admin, properties).checkSelectors();
+
+        verify(admin, never()).alert(anyString(), anyString());
     }
 
     /**

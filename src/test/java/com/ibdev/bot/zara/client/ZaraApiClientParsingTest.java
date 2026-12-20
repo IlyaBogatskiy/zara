@@ -22,7 +22,7 @@ class ZaraApiClientParsingTest {
     private static final String LINK =
             "https://www.zara.com/me/en/100-extra-soft-wool-jumper-p09598104.html?v1=" + COLOR_PRODUCT_ID;
 
-    private final ZaraApiClient client = new ZaraApiClient(null, new ZaraProperties());
+    private final ProductJsonParser parser = new ProductJsonParser();
 
     private String fixture() throws Exception {
         try (var in = getClass().getResourceAsStream("/fixtures/zara-products-details.json")) {
@@ -31,15 +31,15 @@ class ZaraApiClientParsingTest {
         }
     }
 
-    private ZaraApiClient.ColorMatch match() throws Exception {
-        final var match = client.matchFromBody(fixture(), COLOR_PRODUCT_ID);
+    private ProductJsonParser.ColorMatch match() throws Exception {
+        final var match = parser.matchFromBody(fixture(), COLOR_PRODUCT_ID);
         assertThat(match).as("color matched by productId").isNotNull();
         return match;
     }
 
     @Test
     void snapshotParsesAvailabilityWholeAndPrice() throws Exception {
-        final var snapshot = client.toSnapshot(match());
+        final var snapshot = parser.toSnapshot(match());
 
         assertThat(snapshot).isNotNull();
         assertThat(snapshot.sizes()).containsOnly(
@@ -78,7 +78,7 @@ class ZaraApiClientParsingTest {
 
     @Test
     void cardParsesFullLineupNameKeyAndPrice() throws Exception {
-        final var card = client.toCard(match(), LINK);
+        final var card = parser.toCard(match(), LINK);
 
         assertThat(card).isNotNull();
         assertThat(card.getName()).isEqualTo("100% EXTRA SOFT WOOL JUMPER");

@@ -19,6 +19,11 @@ import static com.ibdev.bot.zara.client.ClothingSizes.WHOLE;
 import static com.ibdev.bot.zara.util.Sizes.equalsSize;
 
 /**
+ * Periodically cross-checks the Selenium CSS selectors against the JSON API on one monitored product.
+ * It reads the DOM only ({@code checkSizesAvailabilityViaDom}): the Selenium path prefers the page's
+ * embedded product data, which would keep working — and hide a selector breakage — until that data
+ * disappears and the selectors are suddenly the only source left.
+ *
  * @author i.bogatskii
  */
 @Log4j2
@@ -72,7 +77,7 @@ public class SelectorCanary {
             final Map<String, Boolean> viaSelenium;
             try {
                 viaSelenium = new ZaraPageClient(driver, wait, this.properties.getSelectors())
-                        .checkSizesAvailability(ref.link()).sizes();
+                        .checkSizesAvailabilityViaDom(ref.link()).sizes();
             } catch (final Exception e) {
                 this.adminNotifier.alert(
                         "canary-selenium",

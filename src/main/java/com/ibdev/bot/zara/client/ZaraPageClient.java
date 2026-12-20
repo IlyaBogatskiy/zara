@@ -6,10 +6,12 @@ import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.net.URI;
 import java.util.*;
 import java.util.NoSuchElementException;
 
 import static com.ibdev.bot.zara.client.ClothingSizes.WHOLE;
+import static com.ibdev.bot.zara.util.ProductLinks.colorProductId;
 import static com.ibdev.bot.zara.util.ProductLinks.extractProductId;
 import static java.lang.Boolean.*;
 
@@ -25,8 +27,16 @@ public class ZaraPageClient {
     private static final java.util.regex.Pattern PRICE_TEXT =
             java.util.regex.Pattern.compile("([\\d.,\\s]+)\\s*([A-Za-z]{2,4})?");
 
+    /**
+     * Serializes the page's embedded product in the browser, so only a string crosses the driver.
+     */
+    private static final String EMBEDDED_PRODUCT_SCRIPT = "var z = window.zara;"
+            + " return z && z.viewPayload && z.viewPayload.product"
+            + " ? JSON.stringify(z.viewPayload.product) : null;";
+
     private final WebDriver webDriver;
     private final WebDriverWait webDriverWait;
+    private final ProductJsonParser parser = new ProductJsonParser();
 
     private final By productName;
     private final By addToCart;
@@ -61,8 +71,19 @@ public class ZaraPageClient {
         this.inStockMarker = selectors.getInStockMarker();
     }
 
+    /**
+     * The product card: from the page's embedded product data when it has the linked color, otherwise
+     * from the DOM. The "product unavailable" page keeps its WHOLE sentinel either way.
+     */
     public ProductCard loadProductCard(final String link) {
         this.webDriver.get(link);
+
+        if (!isProductUnavailable()) {
+            final var embedded = this.parser.toCard(readEmbeddedColor(link), link);
+            if (embedded != null) {
+                return embedded;
+            }
+        }
 
         final var dto = new ProductCard();
         dto.setName(readProductName());
@@ -85,6 +106,10 @@ public class ZaraPageClient {
         return dto;
     }
 
+    /**
+     * Live availability: from the page's embedded product data (exact sizes, price and low_on_stock,
+     * no clicking), falling back to the CSS selectors when that data is missing or has no linked color.
+     */
     public ProductSnapshot checkSizesAvailability(final String link) {
         this.webDriver.get(link);
 
@@ -92,6 +117,52 @@ public class ZaraPageClient {
             return new ProductSnapshot(Map.of(WHOLE.getSize(), false), null);
         }
 
+        final var embedded = this.parser.toSnapshot(readEmbeddedColor(link));
+        if (embedded != null) {
+            return embedded;
+        }
+        return readSizesFromDom(link);
+    }
+
+    /**
+     * Availability from the CSS selectors only, ignoring the embedded data — what {@code SelectorCanary}
+     * checks, so a selector breakage stays visible even while the embedded data hides it.
+     */
+    public ProductSnapshot checkSizesAvailabilityViaDom(final String link) {
+        this.webDriver.get(link);
+
+        if (isProductUnavailable()) {
+            return new ProductSnapshot(Map.of(WHOLE.getSize(), false), null);
+        }
+        return readSizesFromDom(link);
+    }
+
+    /**
+     * Every product page embeds its product as {@code window.zara.viewPayload.product}, the same shape
+     * as one products-details API item; Zara pages carry no JSON-LD. Returns the linked color of it, or
+     * null when the data is absent, unparsable or lacks that color — the caller then reads the DOM.
+     */
+    private ProductJsonParser.ColorMatch readEmbeddedColor(final String link) {
+        try {
+            final var raw = ((JavascriptExecutor) this.webDriver).executeScript(EMBEDDED_PRODUCT_SCRIPT);
+            if (!(raw instanceof String json)) {
+                log.info("No embedded product data on {}, reading the DOM.", link);
+                return null;
+            }
+            final var product = this.parser.readProduct(json);
+            final var match = product == null ? null
+                    : this.parser.matchColor(product, colorProductId(URI.create(link)));
+            if (match == null) {
+                log.info("Embedded product data on {} has no linked color, reading the DOM.", link);
+            }
+            return match;
+        } catch (final Exception e) {
+            log.info("Embedded product data on {} unreadable ({}), reading the DOM.", link, e.getMessage());
+            return null;
+        }
+    }
+
+    private ProductSnapshot readSizesFromDom(final String link) {
         waitPageLoaded();
         acceptCookiesIfPresent();
 
