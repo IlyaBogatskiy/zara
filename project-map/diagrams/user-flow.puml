@@ -31,7 +31,7 @@ end
 == Pick sizes ==
 user -> tg : TRACK
 tg -> listener : callback TRACK
-listener -> tg : full-lineup picker: 🟢 in stock, 🔴 out of stock
+listener -> tg : full-lineup picker: 🟢 in stock, 🔴 out of stock,\n🟡 back_soon/coming_soon («скоро в продаже», tracked as out of stock)
 user -> tg : TOGGLE:<size> (repeat), then CONFIRM
 tg -> listener : callback CONFIRM
 listener -> subs : subscribe(chatId, card, sizes)

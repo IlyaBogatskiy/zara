@@ -27,7 +27,7 @@ postgres --> pgdata : /var/lib/postgresql/data
 bot --> tg : long polling: user bot (ZARA_REGULAR_BOT_TOKEN),\nadmin bot (ZARA_ADMIN_BOT_TOKEN, optional)
 operator --> tg : admin bot chat (ZARA_ADMIN_CHAT_ID only)
 bot --> zapi : HTTPS GET
-selenium --> zweb : headless Chrome
+selenium --> zweb : Chrome, headless by default\n(ZARA_DRIVER_HEADLESS=false: headful on Xvfb)
 
 note right of bot
   depends_on postgres and selenium: service_healthy

@@ -182,7 +182,7 @@ public class ZaraTelegramListener {
 
             send(
                     chatId,
-                    textCard + "\n\nМожно отслеживать любой размер: 🔴 — ждём появления, 🟢 — следим за ценой."
+                    textCard + "\n\nМожно отслеживать любой размер: 🔴/🟡 — ждём появления, 🟢 — следим за ценой."
                             + "\n\nХотите начать отслеживать? Выберите:",
                     trackOrCancelKeyboard()
             );
@@ -724,13 +724,14 @@ public class ZaraTelegramListener {
 
     private InlineKeyboardMarkup sizesKeyboard(ProductCard card, Set<String> selected) {
         final var sizes = sizesWithAvailability(card);
+        final var comingSoon = comingSoonSizes(card);
 
         List<InlineKeyboardButton[]> rows = new ArrayList<>();
         List<InlineKeyboardButton> currentRow = new ArrayList<>(3);
 
         for (final var entry : sizes.entrySet()) {
             final var size = entry.getKey();
-            final var marker = entry.getValue() ? "🟢" : "🔴";
+            final var marker = entry.getValue() ? "🟢" : comingSoon.contains(size) ? "🟡" : "🔴";
             final var picked = selected.contains(size);
             final var label = (picked ? "✅ " : "") + size + " " + marker;
 
@@ -806,9 +807,11 @@ public class ZaraTelegramListener {
             return sb.append("Размеры не найдены.").toString();
         }
 
+        final var comingSoon = comingSoonSizes(card);
         sb.append("Размеры:\n");
         sizes.forEach((size, available) -> sb.append("• ").append(size).append(" — ")
-                .append(available ? "🟢 в наличии" : "🔴 нет в наличии").append("\n"));
+                .append(available ? "🟢 в наличии" : comingSoon.contains(size) ? "🟡 скоро в продаже" : "🔴 нет в наличии")
+                .append("\n"));
 
         return sb.toString();
     }
@@ -828,6 +831,20 @@ public class ZaraTelegramListener {
                 .sorted(Comparator.comparing(s -> normalizeSize(s.getSize())))
                 .forEach(s -> result.put(normalizeSize(s.getSize()), s.isSizeAvailability()));
         return result;
+    }
+
+    /**
+     * Normalized sizes Zara marks back_soon/coming_soon: out of stock, but shown as «скоро в продаже».
+     */
+    private Set<String> comingSoonSizes(final ProductCard card) {
+        if (card == null || card.getSizeDetails() == null) {
+            return Set.of();
+        }
+        return card.getSizeDetails().stream()
+                .filter(SizeInfo::isComingSoon)
+                .filter(s -> s.getSize() != null && !s.getSize().isBlank())
+                .map(s -> normalizeSize(s.getSize()))
+                .collect(java.util.stream.Collectors.toSet());
     }
 
     /**

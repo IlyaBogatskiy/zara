@@ -99,6 +99,13 @@ public class ZaraProperties {
          * Remote WebDriver URL (Selenium Grid / standalone-chrome); blank — local ChromeDriver.
          */
         private String remoteUrl = "";
+
+        /**
+         * Run Chrome headless ({@code --headless=new}). Turn off only where a display server exists
+         * (the selenium/standalone-chrome container runs Xvfb; watch it via noVNC on 7900): a headful
+         * browser is reported to pass Akamai where headless gets 403. Locally it opens a real window.
+         */
+        private boolean headless = true;
     }
 
     @Getter

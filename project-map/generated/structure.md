@@ -43,7 +43,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### config
 
 - `TelegramBotConfig`
-- `WebDriverConfig`
+- `WebDriverConfig`: Chrome options shared by every scrape.
 - `ZaraApiConfig`
 - `ZaraProperties`: All bot knobs in one place (application.yaml, prefix "zara").
 
@@ -119,6 +119,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### client
 
 - `FakeZaraPage`: A scripted product page for Selenium-path tests, no browser involved.
+- `ProductJsonParserTest`: The card keeps Zara's "coming back" sizes apart from plain out-of-stock ones: back_soon and coming_soon stay not-in-stock (monitoring is unchanged) but are flagged comingSoon so the picker can say «скоро в продаже».
 - `WebDriverFactoryTest`: Guards the WebDriver page-load timeout wiring — the bound that keeps a hung Selenium scrape from blocking the single-threaded scheduler (the observed 50 s tick).
 - `ZaraApiClientBlockTest`: How the API client reacts when Akamai blocks it.
 - `ZaraApiClientParsingTest`: Offline coverage of the primary (JSON API) parse path against a saved real Zara response (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out).
@@ -127,6 +128,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 
 ### config
 
+- `WebDriverConfigTest`: zara.driver.headless decides whether Chrome gets --headless=new.
 - `ZaraPropertiesSelectorsTest`: Pins the externalized zara.selectors.* defaults to the last-known-good Zara markup.
 
 ### notify

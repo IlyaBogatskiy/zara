@@ -141,6 +141,27 @@ class ZaraTelegramListenerTest {
     }
 
     @Test
+    void comingSoonSizeIsShownAsSoonOnSaleInCardAndPicker() {
+        when(productCardCache.getOrLoad(KEY, LINK)).thenReturn(card(
+                new SizeInfo("S", true), new SizeInfo("M", false), new SizeInfo("L", false, true)));
+        when(subscriptionService.getSubscribedSizes(CHAT, KEY)).thenReturn(Set.of());
+
+        sendText(LINK);
+        final var cardText = textOf(requests(2).get(1));
+        sendCallback("TRACK");
+
+        assertThat(cardText).contains("S — 🟢 в наличии", "M — 🔴 нет в наличии", "L — 🟡 скоро в продаже");
+        final var labels = requests(3).stream()
+                .map(r -> r.getParameters().get("reply_markup"))
+                .filter(InlineKeyboardMarkup.class::isInstance)
+                .map(InlineKeyboardMarkup.class::cast)
+                .flatMap(m -> Arrays.stream(m.inlineKeyboard()).flatMap(Arrays::stream))
+                .map(InlineKeyboardButton::text)
+                .toList();
+        assertThat(labels).contains("S 🟢", "M 🔴", "L 🟡");
+    }
+
+    @Test
     void cardWithAllSizesInStockStillOffersTracking() {
         when(productCardCache.getOrLoad(KEY, LINK))
                 .thenReturn(card(new SizeInfo("S", true), new SizeInfo("M", true)));

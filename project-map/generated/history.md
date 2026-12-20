@@ -4,6 +4,31 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## f602dba 2026-12-20 Selenium path reads the page's embedded product data before the CSS selectors; canary keeps checking the selectors
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/diagrams/monitoring-tick.puml
+- M project-map/diagrams/monitoring-tick.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- A src/main/java/com/ibdev/bot/zara/client/ProductJsonParser.java
+- M src/main/java/com/ibdev/bot/zara/client/ZaraApiClient.java
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/SelectorCanary.java
+- M src/main/java/com/ibdev/bot/zara/util/ProductLinks.java
+- A src/test/java/com/ibdev/bot/zara/client/FakeZaraPage.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientBlockTest.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientParsingTest.java
+- A src/test/java/com/ibdev/bot/zara/client/ZaraPageClientEmbeddedDataTest.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/SelectorCanaryTest.java
+- A src/test/resources/fixtures/akamai-challenge.html
+- A src/test/resources/fixtures/zara-page-view-payload-product.json
+
 ## 573643c 2026-12-20 Treat Akamai 403 and challenge pages as a block: ZaraBlockedException, no retry
 
 - M CHANGELOG.md

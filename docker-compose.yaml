@@ -88,6 +88,8 @@ services:
       DB_DDL_AUTO: ${DB_DDL_AUTO:-update}
       # --- scraping: Selenium fallback goes to the container, not a local Chrome ---
       ZARA_DRIVER_REMOTE_URL: http://selenium:4444
+      # false = headful Chrome on the container's Xvfb (watch on noVNC :7900); try it if headless gets 403
+      ZARA_DRIVER_HEADLESS: ${ZARA_DRIVER_HEADLESS:-true}
       # --- separate admin bot: console + operator alerts; needs both, otherwise alerts are log-only ---
       ZARA_ADMIN_BOT_TOKEN: ${ZARA_ADMIN_BOT_TOKEN:-}
       ZARA_ADMIN_CHAT_ID: ${ZARA_ADMIN_CHAT_ID:-0}

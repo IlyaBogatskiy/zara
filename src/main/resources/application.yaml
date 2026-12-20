@@ -28,6 +28,7 @@ zara:
     wait-seconds: 15
     page-load-timeout-seconds: 20   # hard cap on driver.get(); fails a hung scrape fast instead of blocking the scheduler ~300s. 0 = driver default
     remote-url: ${ZARA_DRIVER_REMOTE_URL:}   # Selenium Grid URL; blank = local ChromeDriver
+    headless: ${ZARA_DRIVER_HEADLESS:true}   # false = headful Chrome (needs a display: the selenium container has Xvfb, see noVNC :7900); said to pass Akamai where headless gets 403
   canary:
     enabled: true       # periodic Selenium-vs-API cross-check
     initial-delay-ms: 600000   # first run 10 minutes after startup

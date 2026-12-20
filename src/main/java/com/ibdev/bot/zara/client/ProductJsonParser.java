@@ -31,6 +31,11 @@ final class ProductJsonParser {
      */
     private static final Set<String> IN_STOCK_VALUES = Set.of("in_stock", LOW_ON_STOCK);
 
+    /**
+     * Not buyable yet but announced as coming: out of stock for monitoring, «скоро в продаже» on the card.
+     */
+    private static final Set<String> COMING_SOON_VALUES = Set.of("back_soon", "coming_soon");
+
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     record ColorMatch(String productName, JsonNode color) {
@@ -144,7 +149,9 @@ final class ProductJsonParser {
         for (final JsonNode size : sizes) {
             final var name = sizeName(size);
             if (name != null) {
-                sizeDetails.add(new SizeInfo(name, IN_STOCK_VALUES.contains(size.path("availability").asString())));
+                final var availability = size.path("availability").asString();
+                sizeDetails.add(new SizeInfo(name, IN_STOCK_VALUES.contains(availability),
+                        COMING_SOON_VALUES.contains(availability)));
             }
         }
 

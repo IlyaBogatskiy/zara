@@ -5,6 +5,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
+ * Chrome options shared by every scrape. Headless unless {@code zara.driver.headless} is off.
+ *
  * @author i.bogatskii
  */
 @Configuration
@@ -13,7 +15,9 @@ public class WebDriverConfig {
     @Bean
     public ChromeOptions chromeOptions(final ZaraProperties properties) {
         ChromeOptions options = new ChromeOptions();
-        options.addArguments("--headless=new");
+        if (properties.getDriver().isHeadless()) {
+            options.addArguments("--headless=new");
+        }
         options.addArguments("--window-size=1920,1080");
         options.addArguments("--disable-gpu");
         options.addArguments("--no-sandbox");

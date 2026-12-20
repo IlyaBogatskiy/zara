@@ -63,6 +63,9 @@
       },
       "SizeInfo" : {
         "properties" : {
+          "comingSoon" : {
+            "type" : "boolean"
+          },
           "size" : {
             "type" : "string"
           },
