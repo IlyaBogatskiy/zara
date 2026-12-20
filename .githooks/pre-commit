@@ -7,7 +7,7 @@
 # the index in step with HEAD for the files staged here.
 # Enable once per clone:
 #   git config core.hooksPath .githooks
-#   git config projectmap.javaHome <path to a JDK 21>
+#   git config projectmap.javaHome <path to a JDK matching <java.version> in pom.xml>
 
 cd "$(git rev-parse --show-toplevel)" || exit 0
 
@@ -33,19 +33,23 @@ if [ -f "$STATUS" ]; then
     OLD_FP=$(sed -n 's/^Fingerprint: `\(.*\)`$/\1/p' "$STATUS")
 fi
 
-is_jdk21() {
-    [ -n "$1" ] || return 1
+# The JDK feature version the build needs, read from <java.version> of the staged pom.xml, so a Java
+# upgrade in the pom needs no change here.
+JDK_VERSION=$(git show :pom.xml 2>/dev/null | sed -n 's:.*<java\.version>\([0-9][0-9]*\)</java\.version>.*:\1:p' | head -n 1)
+
+is_required_jdk() {
+    [ -n "$1" ] && [ -n "$JDK_VERSION" ] || return 1
     [ -x "$1/bin/java" ] || [ -x "$1/bin/java.exe" ] || return 1
-    "$1/bin/java" -version 2>&1 | head -n 1 | grep -q '"21\.'
+    "$1/bin/java" -version 2>&1 | head -n 1 | grep -q "\"$JDK_VERSION[.\"]"
 }
 
-find_jdk21() {
+find_jdk() {
     candidate=$(git config projectmap.javaHome 2>/dev/null)
-    if is_jdk21 "$candidate"; then echo "$candidate"; return; fi
-    if is_jdk21 "$JAVA_HOME"; then echo "$JAVA_HOME"; return; fi
+    if is_required_jdk "$candidate"; then echo "$candidate"; return; fi
+    if is_required_jdk "$JAVA_HOME"; then echo "$JAVA_HOME"; return; fi
     if command -v java >/dev/null 2>&1; then
         candidate=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java\.home = //p' | tr -d '\r')
-        if is_jdk21 "$candidate"; then echo "$candidate"; return; fi
+        if is_required_jdk "$candidate"; then echo "$candidate"; return; fi
     fi
 }
 
@@ -66,9 +70,9 @@ build_snapshot() {
             -Dmaven.test.failure.ignore=true -Dsurefire.failIfNoSpecifiedTests=false \
             -Dsurefire.timeout=600
         if command -v timeout >/dev/null 2>&1; then
-            JAVA_HOME="$JAVA21" timeout "$MAVEN_TIMEOUT" "$@"
+            JAVA_HOME="$JDK_HOME" timeout "$MAVEN_TIMEOUT" "$@"
         else
-            JAVA_HOME="$JAVA21" "$@"
+            JAVA_HOME="$JDK_HOME" "$@"
         fi
     ) >"$MAVEN_LOG" 2>&1
 }
@@ -92,9 +96,9 @@ run_generators() {
         CP=target/test-classes
         PKG=com.ibdev.bot.zara.projectmap
         rm -rf "$OUT" && mkdir -p "$OUT" || exit 1
-        "$JAVA21/bin/java" -cp "$CP" $PKG.CoverageReport target/site/jacoco/jacoco.csv target/surefire-reports "$OUT/coverage.md" \
-            && "$JAVA21/bin/java" -cp "$CP" $PKG.DependencyReport target/project-map/dependency-tree.txt pom.xml "$OUT/dependencies.md" \
-            && "$JAVA21/bin/java" -cp "$CP" $PKG.StructureReport . "$OUT/structure.md"
+        "$JDK_HOME/bin/java" -cp "$CP" $PKG.CoverageReport target/site/jacoco/jacoco.csv target/surefire-reports "$OUT/coverage.md" \
+            && "$JDK_HOME/bin/java" -cp "$CP" $PKG.DependencyReport target/project-map/dependency-tree.txt pom.xml "$OUT/dependencies.md" \
+            && "$JDK_HOME/bin/java" -cp "$CP" $PKG.StructureReport . "$OUT/structure.md"
     ) 2>>"$MAVEN_LOG"
 }
 
@@ -115,10 +119,10 @@ NEW_FP=$OLD_FP
 if [ "$FP" = "$OLD_FP" ]; then
     COVERAGE_NOTE=$(coverage_note_from_report)
 else
-    JAVA21=$(find_jdk21)
-    if [ -z "$JAVA21" ]; then
+    JDK_HOME=$(find_jdk)
+    if [ -z "$JDK_HOME" ]; then
         BUILD_STATE=stale
-        BUILD_NOTE="JDK 21 not found: git config projectmap.javaHome <jdk21>"
+        BUILD_NOTE="JDK ${JDK_VERSION:-?} not found: git config projectmap.javaHome <jdk${JDK_VERSION}>"
     else
         echo "[project-map] inputs changed, building the staged snapshot (log: .git/project-map-maven.log)"
         build_snapshot

@@ -32,7 +32,7 @@ docker compose up -d --build
 
 Поднимутся PostgreSQL, Chrome (контейнер `selenium/standalone-chrome`) и бот. Swagger — `http://localhost:8100/swagger-ui.html`, живой браузер при отладке — `http://localhost:7900` (noVNC).
 
-**Вариант 2 — локально.** Требования: **JDK 21**, **PostgreSQL**, **Google Chrome** (для Selenium-фоллбека).
+**Вариант 2 — локально.** Требования: **JDK 25**, **PostgreSQL**, **Google Chrome** (для Selenium-фоллбека).
 
 ```bash
 # 1. База данных
@@ -59,7 +59,7 @@ export ZARA_ADMIN_CHAT_ID=<ваш chatId: админский бот отвеча
 | Сервис | Образ | Назначение | Порты (только `127.0.0.1`) |
 |---|---|---|---|
 | `postgres` | `postgres:17-alpine` | подписки и факты о товарах — источник истины | `5433` → 5432 (для psql/IDE) |
-| `selenium` | `selenium/standalone-chrome:4.44.0` | Chrome (по умолчанию headless) для Selenium-фоллбека; сам образ бота браузера не содержит и ходит сюда через `RemoteWebDriver` | `4444` (Grid-консоль), `7900` (noVNC — смотреть живой браузер) |
+| `selenium` | `selenium/standalone-chrome:4.55.0` | Chrome (по умолчанию headless) для Selenium-фоллбека; сам образ бота браузера не содержит и ходит сюда через `RemoteWebDriver` | `4444` (Grid-консоль), `7900` (noVNC — смотреть живой браузер) |
 | `bot` | сборка из `Dockerfile` | Spring Boot приложение | `8100` (операторский API + Swagger) |
 
 Детали:
@@ -124,7 +124,7 @@ docker compose up -d --build
 
 This starts PostgreSQL, Chrome (the `selenium/standalone-chrome` container) and the bot. Swagger — `http://localhost:8100/swagger-ui.html`, live browser for debugging — `http://localhost:7900` (noVNC).
 
-**Option 2 — bare metal.** Requirements: **JDK 21**, **PostgreSQL**, **Google Chrome** (for the Selenium fallback).
+**Option 2 — bare metal.** Requirements: **JDK 25**, **PostgreSQL**, **Google Chrome** (for the Selenium fallback).
 
 ```bash
 createdb zara_bot
@@ -148,7 +148,7 @@ The DB schema is created automatically (`ddl-auto: update`); on the first start 
 | Service | Image | Purpose | Ports (`127.0.0.1` only) |
 |---|---|---|---|
 | `postgres` | `postgres:17-alpine` | subscriptions and product facts — the source of truth | `5433` → 5432 (for psql/IDE) |
-| `selenium` | `selenium/standalone-chrome:4.44.0` | Chrome (headless by default) for the Selenium fallback; the bot image has no browser and talks to it via `RemoteWebDriver` | `4444` (Grid console), `7900` (noVNC — watch the live browser) |
+| `selenium` | `selenium/standalone-chrome:4.55.0` | Chrome (headless by default) for the Selenium fallback; the bot image has no browser and talks to it via `RemoteWebDriver` | `4444` (Grid console), `7900` (noVNC — watch the live browser) |
 | `bot` | built from `Dockerfile` | the Spring Boot application | `8100` (operator API + Swagger) |
 
 Details:
@@ -209,7 +209,7 @@ Architecture details: [`docs/CACHE_REDESIGN.md`](docs/CACHE_REDESIGN.md), backlo
 | Servis | Image | Namjena | Portovi (samo `127.0.0.1`) |
 |---|---|---|---|
 | `postgres` | `postgres:17-alpine` | pretplate i podaci o proizvodima — izvor istine | `5433` → 5432 (za psql/IDE) |
-| `selenium` | `selenium/standalone-chrome:4.44.0` | Chrome (podrazumijevano headless) za Selenium rezervni put; image bota nema browser i komunicira preko `RemoteWebDriver` | `4444` (Grid konzola), `7900` (noVNC — gledanje živog browsera) |
+| `selenium` | `selenium/standalone-chrome:4.55.0` | Chrome (podrazumijevano headless) za Selenium rezervni put; image bota nema browser i komunicira preko `RemoteWebDriver` | `4444` (Grid konzola), `7900` (noVNC — gledanje živog browsera) |
 | `bot` | build iz `Dockerfile` | Spring Boot aplikacija | `8100` (operatorski API + Swagger) |
 
 - **Svi portovi su vezani za `127.0.0.1`** — ništa nije izloženo spolja (operatorski API bez autentifikacije, noVNC bez lozinke). Postgres je na host-portu **5433** jer je 5432 često zauzet lokalnom bazom.
@@ -218,7 +218,7 @@ Architecture details: [`docs/CACHE_REDESIGN.md`](docs/CACHE_REDESIGN.md), backlo
 - **Named volume-ovi**: `pgdata` — podaci Postgresa (preživljavaju `docker compose down`, gube se samo uz `-v`); `dumps` — HTML + screenshot-ovi pri greškama parsiranja (`docker compose cp bot:/app/dumps ./dumps`).
 - **Limiti memorije**: postgres 512m, selenium 2g (uz `shm_size: 2g`), bot 768m.
 
-**Ili lokalno** — potrebno: **JDK 21**, **PostgreSQL**, **Google Chrome** (za Selenium rezervni put).
+**Ili lokalno** — potrebno: **JDK 25**, **PostgreSQL**, **Google Chrome** (za Selenium rezervni put).
 
 ```bash
 createdb zara_bot
@@ -259,7 +259,7 @@ Testovi bez spoljnih zavisnosti: `./mvnw test -Dtest=SubscriptionServiceIntegrat
 | Servis | Image | Namena | Portovi (samo `127.0.0.1`) |
 |---|---|---|---|
 | `postgres` | `postgres:17-alpine` | pretplate i podaci o proizvodima — izvor istine | `5433` → 5432 (za psql/IDE) |
-| `selenium` | `selenium/standalone-chrome:4.44.0` | Chrome (podrazumijevano headless) za Selenium rezervni put; image bota nema browser i komunicira preko `RemoteWebDriver` | `4444` (Grid konzola), `7900` (noVNC — gledanje živog browsera) |
+| `selenium` | `selenium/standalone-chrome:4.55.0` | Chrome (podrazumijevano headless) za Selenium rezervni put; image bota nema browser i komunicira preko `RemoteWebDriver` | `4444` (Grid konzola), `7900` (noVNC — gledanje živog browsera) |
 | `bot` | build iz `Dockerfile` | Spring Boot aplikacija | `8100` (operatorski API + Swagger) |
 
 - **Svi portovi su vezani za `127.0.0.1`** — ništa nije izloženo spolja (operatorski API bez autentifikacije, noVNC bez lozinke). Postgres je na host-portu **5433** jer je 5432 često zauzet lokalnom bazom.
@@ -268,7 +268,7 @@ Testovi bez spoljnih zavisnosti: `./mvnw test -Dtest=SubscriptionServiceIntegrat
 - **Named volume-ovi**: `pgdata` — podaci Postgresa (preživljavaju `docker compose down`, gube se samo uz `-v`); `dumps` — HTML + screenshot-ovi pri greškama parsiranja (`docker compose cp bot:/app/dumps ./dumps`).
 - **Limiti memorije**: postgres 512m, selenium 2g (uz `shm_size: 2g`), bot 768m.
 
-**Ili lokalno** — potrebno: **JDK 21**, **PostgreSQL**, **Google Chrome** (za Selenium rezervni put).
+**Ili lokalno** — potrebno: **JDK 25**, **PostgreSQL**, **Google Chrome** (za Selenium rezervni put).
 
 ```bash
 createdb zara_bot

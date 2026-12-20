@@ -4,6 +4,17 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## f6f71bd 2026-12-20 CHANGELOG: reconcile the admin console entries with the separate admin bot, add the rejected-send fix; diagrams: subscriptions menu in the user flow
+
+- M CHANGELOG.md
+- M project-map/README.md
+- M project-map/diagrams/subscription-states.puml
+- M project-map/diagrams/subscription-states.svg
+- M project-map/diagrams/user-flow.puml
+- M project-map/diagrams/user-flow.svg
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 9ed5547 2026-12-20 README: document embedded page data, block handling, headless toggle and coming-soon sizes; fix stale feature claims and defaults
 
 - M README.md

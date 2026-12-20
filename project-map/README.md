@@ -45,18 +45,18 @@ When code changes, check the lagging list in `status.md` and update the affected
 
 `.githooks/pre-commit` takes a fingerprint of the staged inputs: the trees of `src/`, `.mvn/` and `.githooks/`, plus `pom.xml`.
 
-- **Fingerprint differs from the one in `status.md`.** The hook exports the staged snapshot (`git checkout-index`) into `.git/project-map-build/` and runs `mvnw clean test dependency:tree` there on a JDK 21, without the two tests that need Docker or network, then runs the generators. Unstaged edits and untracked files never reach the map, and the IDE's `target/` is not touched. Maven is capped at 15 minutes (`PROJECTMAP_MAVEN_TIMEOUT`, seconds). This takes about 1–2 minutes.
+- **Fingerprint differs from the one in `status.md`.** The hook exports the staged snapshot (`git checkout-index`) into `.git/project-map-build/` and runs `mvnw clean test dependency:tree` there on the JDK matching `<java.version>`, without the two tests that need Docker or network, then runs the generators. Unstaged edits and untracked files never reach the map, and the IDE's `target/` is not touched. Maven is capped at 15 minutes (`PROJECTMAP_MAVEN_TIMEOUT`, seconds). This takes about 1–2 minutes.
 - **Fingerprint unchanged.** The commit takes about a second and only refreshes the history and the SVGs.
 
 Every run renders the diagrams with `plantuml` (if it is on PATH) and stages `generated/` and the SVGs.
 
-The hook never blocks a commit, and it always exits 0. When there is no JDK 21, Maven fails or times out, `ProjectMapExportTest` is not green, or a generator fails, those parts are marked `stale` and the old fingerprint is kept, so the next commit retries. A `post-commit` hook resets the regenerated files in the index to `HEAD`, so `git commit --only <paths>` (IntelliJ's default without a staging area) leaves no phantom staged changes. Skip the hook for one commit with `git commit --no-verify`; the next commit catches up.
+The hook never blocks a commit, and it always exits 0. When there is no JDK matching `<java.version>` in the staged `pom.xml`, Maven fails or times out, `ProjectMapExportTest` is not green, or a generator fails, those parts are marked `stale` and the old fingerprint is kept, so the next commit retries. A `post-commit` hook resets the regenerated files in the index to `HEAD`, so `git commit --only <paths>` (IntelliJ's default without a staging area) leaves no phantom staged changes. Skip the hook for one commit with `git commit --no-verify`; the next commit catches up.
 
 Setup for a new clone:
 
 ```bash
 git config core.hooksPath .githooks
-git config projectmap.javaHome <path to a JDK 21>
+git config projectmap.javaHome <path to a JDK matching java.version in pom.xml>
 ```
 
 Optional: PlantUML (with Graphviz) on PATH as `plantuml`, for the SVGs.
@@ -87,14 +87,14 @@ context7 serves up-to-date library docs; it does not analyze our code. The versi
 
 | Library | context7 ID | Our version |
 |---|---|---|
-| Spring Boot | `/spring-projects/spring-boot` (reference site: `/websites/spring_io_spring-boot`) | 4.2.0 |
-| Spring Framework | `/spring-projects/spring-framework` (reference: `/websites/spring_io_spring-framework_reference`) | 7.1.0 |
-| Spring Data JPA | `/spring-projects/spring-data-jpa` | 4.2.0 |
-| Hibernate ORM | `/hibernate/hibernate-orm` | 7.4.15.Final |
-| pengrad java-telegram-bot-api | `/pengrad/java-telegram-bot-api` | 10.4.0 |
-| Selenium | `/seleniumhq/selenium` (docs site: `/websites/selenium_dev`) | 4.54.0 |
+| Spring Boot | `/spring-projects/spring-boot` (reference site: `/websites/spring_io_spring-boot`) | 4.2.1 |
+| Spring Framework | `/spring-projects/spring-framework` (reference: `/websites/spring_io_spring-framework_reference`) | 7.1.1 |
+| Spring Data JPA | `/spring-projects/spring-data-jpa` | 4.2.1 |
+| Hibernate ORM | `/hibernate/hibernate-orm` | 7.4.18.Final |
+| pengrad java-telegram-bot-api | `/pengrad/java-telegram-bot-api` | 10.4.1 |
+| Selenium | `/seleniumhq/selenium` (docs site: `/websites/selenium_dev`) | 4.55.0 |
 | Caffeine | `/ben-manes/caffeine` | 3.3.1 |
-| springdoc-openapi | `/springdoc/springdoc-openapi` (docs site: `/websites/springdoc`) | 3.2.1 |
+| springdoc-openapi | `/springdoc/springdoc-openapi` (docs site: `/websites/springdoc`) | 3.3.0 |
 | Testcontainers | `/testcontainers/testcontainers-java` | 2.0.5 |
 | JaCoCo | `/jacoco/jacoco` (docs: `/websites/jacoco_jacoco_trunk_doc`) | 0.8.16 |
 

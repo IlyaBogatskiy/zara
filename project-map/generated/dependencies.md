@@ -11,28 +11,27 @@ Full tree: [dependencies.txt](dependencies.txt).
 | Dependency | Version | Scope |
 |---|---|---|
 | com.github.ben-manes.caffeine:caffeine | 3.3.1 | compile |
-| com.github.pengrad:java-telegram-bot-api | 10.4.0 | compile |
+| com.github.pengrad:java-telegram-bot-api | 10.4.1 | compile |
 | com.h2database:h2 | 2.5.252 | test |
-| org.postgresql:postgresql | 42.7.14 | compile |
+| org.postgresql:postgresql | 42.7.15 | compile |
 | org.projectlombok:lombok | 1.18.48 | compile |
-| org.seleniumhq.selenium:selenium-java | 4.54.0 | compile |
-| org.springdoc:springdoc-openapi-starter-webmvc-ui | 3.2.1 | compile |
-| org.springframework.boot:spring-boot-data-jpa-test | 4.2.0 | test |
-| org.springframework.boot:spring-boot-starter | 4.2.0 | compile |
-| org.springframework.boot:spring-boot-starter-data-jpa | 4.2.0 | compile |
-| org.springframework.boot:spring-boot-starter-test | 4.2.0 | test |
-| org.springframework.boot:spring-boot-starter-web | 4.2.0 | compile |
-| org.springframework.boot:spring-boot-testcontainers | 4.2.0 | test |
+| org.seleniumhq.selenium:selenium-java | 4.55.0 | compile |
+| org.springdoc:springdoc-openapi-starter-webmvc-ui | 3.3.0 | compile |
+| org.springframework.boot:spring-boot-data-jpa-test | 4.2.1 | test |
+| org.springframework.boot:spring-boot-starter | 4.2.1 | compile |
+| org.springframework.boot:spring-boot-starter-data-jpa | 4.2.1 | compile |
+| org.springframework.boot:spring-boot-starter-test | 4.2.1 | test |
+| org.springframework.boot:spring-boot-starter-web | 4.2.1 | compile |
+| org.springframework.boot:spring-boot-testcontainers | 4.2.1 | test |
 | org.testcontainers:testcontainers-junit-jupiter | 2.0.5 | test |
 | org.testcontainers:testcontainers-postgresql | 2.0.5 | test |
-| tools.jackson.core:jackson-databind | 3.1.8 | compile |
+| tools.jackson.core:jackson-databind | 3.1.9 | compile |
 
 ## Version properties (pom.xml)
 
 | Property | Value |
 |---|---|
 | jacoco.version | 0.8.16 |
-| selenium.version | 4.54.0 |
-| springdoc.version | 3.2.1 |
-| telegram-bot-api.version | 10.4.0 |
-| tomcat.version | 11.0.29 |
+| selenium.version | 4.55.0 |
+| springdoc.version | 3.3.0 |
+| telegram-bot-api.version | 10.4.1 |

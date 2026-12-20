@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- build stage ----------
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-25 AS build
 WORKDIR /build
 
 # Dependency layer: re-downloaded only when pom.xml changes
@@ -14,7 +14,7 @@ RUN mvn -q -B package -DskipTests
 # ---------- runtime stage ----------
 # Slim JRE image: no Chrome here — the Selenium fallback talks to the
 # selenium/standalone-chrome container via zara.driver.remote-url
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 
 # curl is needed only for the compose healthcheck
