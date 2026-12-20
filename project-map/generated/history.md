@@ -4,6 +4,20 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 1ecfd8d 2026-12-20 Admin bot: Telegram command menu scoped to the admin chat
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/startup.puml
+- M project-map/diagrams/startup.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/main/java/com/ibdev/bot/zara/admin/AdminBot.java
+- M src/main/java/com/ibdev/bot/zara/admin/AdminCommandHandler.java
+- M src/main/java/com/ibdev/bot/zara/admin/AdminTelegramListener.java
+- M src/test/java/com/ibdev/bot/zara/admin/AdminTelegramListenerTest.java
+
 ## 4edfea0 2026-12-20 Release 2.0.0: Java 25 and dependency updates
 
 - M .githooks/pre-commit
