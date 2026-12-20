@@ -111,9 +111,9 @@ monitor --> pageService : one snapshot per product per tick
 monitor --> userNotifier : one report per chat per tick
 monitor --> adminNotifier : stall, slow tick, flap
 canary --> subscriptions : pick a monitored product
-canary --> apiClient : reference snapshot
+canary --> apiClient : reference snapshot (when the API answers)
 canary --> driverFactory : Selenium driver
-canary --> pageClient : checkSizesAvailabilityViaDom (CSS selectors only)
+canary --> pageClient : checkSizesAvailabilityViaDom (CSS selectors only)\nthen embeddedSnapshot as the reference while the API is blocked
 canary --> adminNotifier : selector disagreement
 apiHealth --> adminNotifier : API degraded
 

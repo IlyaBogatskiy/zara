@@ -138,6 +138,15 @@ public class ZaraPageClient {
     }
 
     /**
+     * Availability from the embedded product data of the page already loaded in this driver (no
+     * navigation), or null when the page carries none for the link's color. {@code SelectorCanary} reads
+     * it right after the DOM check to get a reference from the same page when the API is blocked.
+     */
+    public ProductSnapshot embeddedSnapshot(final String link) {
+        return this.parser.toSnapshot(readEmbeddedColor(link));
+    }
+
+    /**
      * Every product page embeds its product as {@code window.zara.viewPayload.product}, the same shape
      * as one products-details API item; Zara pages carry no JSON-LD. Returns the linked color of it, or
      * null when the data is absent, unparsable or lacks that color — the caller then reads the DOM.

@@ -19,7 +19,7 @@ Telegram-бот, который следит за наличием размер�
 
 ### Как это работает внутри
 
-Проверка наличия идёт через **быстрый JSON-эндпоинт самой Zara** (~0.5 с на товар); при любой проблеме бот автоматически откатывается на **Selenium + Chrome** — медленнее, но максимально похоже на живого пользователя. Если Akamai блокирует API (403 или страница-проверка), бот сразу уходит в Selenium без повторного запроса, а после двух блоков подряд на две минуты перестаёт обращаться к API. Selenium сначала берёт данные о товаре, встроенные в страницу (тот же формат, что у API), а CSS-селекторы использует только как запасной вариант. Раз в 6 часов «канарейка» сверяет CSS-селекторы с API и шлёт алерт оператору, если селекторы сломались. Один товар проверяется один раз за цикл, сколько бы чатов на него ни подписалось.
+Проверка наличия идёт через **быстрый JSON-эндпоинт самой Zara** (~0.5 с на товар); при любой проблеме бот автоматически откатывается на **Selenium + Chrome** — медленнее, но максимально похоже на живого пользователя. Если Akamai блокирует API (403 или страница-проверка), бот сразу уходит в Selenium без повторного запроса, а после двух блоков подряд на две минуты перестаёт обращаться к API. Selenium сначала берёт данные о товаре, встроенные в страницу (тот же формат, что у API), а CSS-селекторы использует только как запасной вариант. Раз в 6 часов «канарейка» сверяет CSS-селекторы с API, а когда API заблокирован — с данными, встроенными в ту же страницу, и шлёт алерт оператору, если селекторы сломались. ⚠️ С декабря 2026 Akamai пускает к API только браузер с его cookies, поэтому сейчас все проверки идут через Selenium (~2–3 с на товар). Один товар проверяется один раз за цикл, сколько бы чатов на него ни подписалось.
 
 ### Быстрый старт
 
@@ -79,7 +79,7 @@ export ZARA_ADMIN_CHAT_ID=<ваш chatId: админский бот отвеча
 | `zara.api.enabled` | `true` | быстрый JSON-путь; `false` — всё через Selenium |
 | `zara.driver.wait-seconds` | `15` | таймаут ожиданий Selenium |
 | `zara.driver.headless` | `true` | `false` — Chrome с окном (нужен дисплей, в Docker есть Xvfb); `ZARA_DRIVER_HEADLESS` |
-| `zara.canary.enabled` | `true` | периодическая сверка Selenium с JSON API |
+| `zara.canary.enabled` | `true` | периодическая сверка CSS-селекторов Selenium с JSON API (если API заблокирован — со встроенными данными страницы) |
 | `zara.admin-chat-id` | `0` | chatId оператора — единственный чат, который обслуживает админский бот (0 — админ-бот выключен, алерты только в логе) |
 | `zara.user-agent` | Chrome 124 | общий User-Agent для обоих путей |
 
@@ -111,7 +111,7 @@ Swagger UI: `http://localhost:8100/swagger-ui.html` — живая провер�
 
 ### How it works inside
 
-Availability checks go through **Zara's own JSON endpoint** (~0.5 s per product); on any failure the bot silently falls back to **Selenium + Chrome** — slower, but as close to a real user as it gets. When Akamai blocks the API (403 or a challenge page) the bot goes straight to Selenium without a retry, and after two blocks in a row it stops calling the API for two minutes. Selenium first reads the product data embedded in the page (the same format as the API) and uses the CSS selectors only as a fallback. Every 6 hours a "canary" cross-checks the CSS selectors against the API and alerts the operator if they broke. Each product is scraped once per cycle no matter how many chats subscribed to it.
+Availability checks go through **Zara's own JSON endpoint** (~0.5 s per product); on any failure the bot silently falls back to **Selenium + Chrome** — slower, but as close to a real user as it gets. When Akamai blocks the API (403 or a challenge page) the bot goes straight to Selenium without a retry, and after two blocks in a row it stops calling the API for two minutes. Selenium first reads the product data embedded in the page (the same format as the API) and uses the CSS selectors only as a fallback. Every 6 hours a "canary" cross-checks the CSS selectors against the API — or, while the API is blocked, against the data embedded in the same page — and alerts the operator if they broke. ⚠️ Since December 2026 Akamai lets only a browser holding its cookies reach the API, so for now every check runs through Selenium (~2–3 s per product). Each product is scraped once per cycle no matter how many chats subscribed to it.
 
 ### Quick start
 
@@ -168,7 +168,7 @@ Details:
 | `zara.api.enabled` | `true` | fast JSON path; `false` — Selenium only |
 | `zara.driver.wait-seconds` | `15` | Selenium wait timeout |
 | `zara.driver.headless` | `true` | `false` — headful Chrome (needs a display; Docker has Xvfb); `ZARA_DRIVER_HEADLESS` |
-| `zara.canary.enabled` | `true` | periodic Selenium-vs-API cross-check |
+| `zara.canary.enabled` | `true` | periodic cross-check of the Selenium CSS selectors against the JSON API (the page's embedded data while the API is blocked) |
 | `zara.admin-chat-id` | `0` | operator chatId — the only chat the admin bot serves (0 — admin bot off, alerts in the log only) |
 | `zara.user-agent` | Chrome 124 | shared User-Agent for both paths |
 
@@ -231,7 +231,7 @@ export DB_PASSWORD=zara_pass
 ./mvnw spring-boot:run
 ```
 
-Provjera dostupnosti ide preko **brzog JSON endpointa same Zare** (~0.5 s po proizvodu), a u slučaju problema bot se automatski prebacuje na **Selenium + Chrome** (podrazumijevano headless; `ZARA_DRIVER_HEADLESS=false` pokreće vidljivi Chrome na Xvfb-u kontejnera `selenium`). Kad Akamai blokira API (403 ili stranica-provjera), bot odmah ide na Selenium. Selenium prvo čita podatke o proizvodu ugrađene u stranicu (isti format kao API), a CSS selektore koristi samo kao rezervu. Svakih 6 sati „kanarinac" upoređuje CSS selektore sa API-jem i šalje upozorenje operatoru ako su se pokvarili. Swagger UI za testiranje: `http://localhost:8100/swagger-ui.html` (⚠️ bez autentifikacije — samo lokalno).
+Provjera dostupnosti ide preko **brzog JSON endpointa same Zare** (~0.5 s po proizvodu), a u slučaju problema bot se automatski prebacuje na **Selenium + Chrome** (podrazumijevano headless; `ZARA_DRIVER_HEADLESS=false` pokreće vidljivi Chrome na Xvfb-u kontejnera `selenium`). Kad Akamai blokira API (403 ili stranica-provjera), bot odmah ide na Selenium. Selenium prvo čita podatke o proizvodu ugrađene u stranicu (isti format kao API), a CSS selektore koristi samo kao rezervu. Svakih 6 sati „kanarinac" upoređuje CSS selektore sa API-jem — ili, dok je API blokiran, sa podacima ugrađenim u istu stranicu — i šalje upozorenje operatoru ako su se pokvarili. ⚠️ Od decembra 2026 Akamai pušta do API-ja samo browser sa svojim kolačićima, pa sve provjere zasad idu preko Seleniuma (~2–3 s po proizvodu). Swagger UI za testiranje: `http://localhost:8100/swagger-ui.html` (⚠️ bez autentifikacije — samo lokalno).
 
 Testovi bez spoljnih zavisnosti: `./mvnw test -Dtest=SubscriptionServiceIntegrationTest,MonitoringSchedulerTest,ZaraTelegramListenerTest`.
 
@@ -281,7 +281,7 @@ export DB_PASSWORD=zara_pass
 ./mvnw spring-boot:run
 ```
 
-Provera dostupnosti ide preko **brzog JSON endpointa same Zare** (~0.5 s po proizvodu), a u slučaju problema bot se automatski prebacuje na **Selenium + Chrome** (podrazumevano headless; `ZARA_DRIVER_HEADLESS=false` pokreće vidljivi Chrome na Xvfb-u kontejnera `selenium`). Kad Akamai blokira API (403 ili stranica-provera), bot odmah ide na Selenium. Selenium prvo čita podatke o proizvodu ugrađene u stranicu (isti format kao API), a CSS selektore koristi samo kao rezervu. Na svakih 6 sati „kanarinac" upoređuje CSS selektore sa API-jem i šalje upozorenje operatoru ako su se pokvarili. Swagger UI za testiranje: `http://localhost:8100/swagger-ui.html` (⚠️ bez autentifikacije — samo lokalno).
+Provera dostupnosti ide preko **brzog JSON endpointa same Zare** (~0.5 s po proizvodu), a u slučaju problema bot se automatski prebacuje na **Selenium + Chrome** (podrazumevano headless; `ZARA_DRIVER_HEADLESS=false` pokreće vidljivi Chrome na Xvfb-u kontejnera `selenium`). Kad Akamai blokira API (403 ili stranica-provera), bot odmah ide na Selenium. Selenium prvo čita podatke o proizvodu ugrađene u stranicu (isti format kao API), a CSS selektore koristi samo kao rezervu. Na svakih 6 sati „kanarinac" upoređuje CSS selektore sa API-jem — ili, dok je API blokiran, sa podacima ugrađenim u istu stranicu — i šalje upozorenje operatoru ako su se pokvarili. ⚠️ Od decembra 2026 Akamai pušta do API-ja samo browser sa svojim kolačićima, pa sve provere zasad idu preko Seleniuma (~2–3 s po proizvodu). Swagger UI za testiranje: `http://localhost:8100/swagger-ui.html` (⚠️ bez autentifikacije — samo lokalno).
 
 Testovi bez spoljnih zavisnosti: `./mvnw test -Dtest=SubscriptionServiceIntegrationTest,MonitoringSchedulerTest,ZaraTelegramListenerTest`.
 

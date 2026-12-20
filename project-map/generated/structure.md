@@ -62,7 +62,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### scheduler
 
 - `MonitoringScheduler`
-- `SelectorCanary`: Periodically cross-checks the Selenium CSS selectors against the JSON API on one monitored product.
+- `SelectorCanary`: Periodically cross-checks the Selenium CSS selectors on one monitored product.
 
 ### service.page
 

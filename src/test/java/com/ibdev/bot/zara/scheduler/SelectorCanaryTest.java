@@ -4,6 +4,7 @@ import com.ibdev.bot.zara.client.FakeZaraPage;
 import com.ibdev.bot.zara.client.ProductSnapshot;
 import com.ibdev.bot.zara.client.WebDriverFactory;
 import com.ibdev.bot.zara.client.ZaraApiClient;
+import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.AdminNotifier;
 import com.ibdev.bot.zara.service.subscription.SubscriptionService;
@@ -17,6 +18,8 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,7 +38,70 @@ class SelectorCanaryTest {
 
     private static final String WHOLE = "*";
 
+    private static final String LINK = "https://www.zara.com/me/en/striped-embroidered-knit-polo-p04938325.html?v1=576268995";
+
+    /**
+     * An embedded product whose linked color agrees with {@link FakeZaraPage}'s DOM: M in stock, L out.
+     */
+    private static final String EMBEDDED_AGREEING_WITH_DOM = """
+            {"name":"polo","detail":{"colors":[{"productId":576268995,"price":3995,
+              "sizes":[{"name":"M","availability":"in_stock"},{"name":"L","availability":"out_of_stock"}]}]}}
+            """;
+
     private final SelectorCanary canary = new SelectorCanary(null, null, null, null, null);
+
+    private final ZaraProperties properties = new ZaraProperties();
+    private final SubscriptionService subscriptions = mock(SubscriptionService.class);
+    private final ZaraApiClient api = mock(ZaraApiClient.class);
+    private final WebDriverFactory drivers = mock(WebDriverFactory.class);
+    private final AdminNotifier admin = mock(AdminNotifier.class);
+
+    /**
+     * A canary over one monitored product whose API is blocked (as Akamai does to a cookieless client)
+     * and whose page embeds the given product JSON (null: none) next to {@link FakeZaraPage}'s DOM.
+     */
+    private SelectorCanary canaryWithBlockedApi(final String embeddedProductJson) {
+        final var driver = FakeZaraPage.driver(properties.getSelectors(), embeddedProductJson);
+        when(subscriptions.activeProductKeys()).thenReturn(Set.of("04938325"));
+        when(subscriptions.getProductRef("04938325")).thenReturn(new SubscriptionService.ProductRef(LINK, "polo"));
+        when(api.checkSizesAvailability(LINK)).thenThrow(new ZaraBlockedException("Zara API blocked: HTTP 403"));
+        when(drivers.create()).thenReturn(driver);
+        when(drivers.createWait(driver)).thenReturn(new WebDriverWait(driver, Duration.ofMillis(200)));
+        return new SelectorCanary(subscriptions, api, drivers, admin, properties);
+    }
+
+    /**
+     * Akamai now blocks the cookieless API client, so the API can be unavailable for good. The canary
+     * must not go blind: the page's embedded data, read in the same browser, is the reference instead.
+     * Agreeing with the DOM, it stays silent.
+     */
+    @Test
+    void blockedApiFallsBackToEmbeddedDataAndStaysSilentWhenTheDomAgrees() {
+        canaryWithBlockedApi(EMBEDDED_AGREEING_WITH_DOM).checkSelectors();
+
+        verify(admin, never()).alert(anyString(), anyString());
+    }
+
+    /**
+     * The embedded fixture has S in stock, which the DOM does not show: with the API blocked that
+     * disagreement is still a selector problem, reported against the embedded data rather than the API.
+     */
+    @Test
+    void blockedApiStillAlertsWhenTheDomDisagreesWithEmbeddedData() {
+        canaryWithBlockedApi(FakeZaraPage.viewPayloadFixture()).checkSelectors();
+
+        verify(admin).alert(eq("canary-mismatch"), contains("встроенные данные"));
+    }
+
+    /**
+     * With neither the API nor embedded data there is nothing to compare against: skip without an alert.
+     */
+    @Test
+    void skipsWhenNeitherApiNorEmbeddedDataIsAvailable() {
+        canaryWithBlockedApi(null).checkSelectors();
+
+        verify(admin, never()).alert(anyString(), anyString());
+    }
 
     private static Map<String, Boolean> sizes(final Object... pairs) {
         final var map = new LinkedHashMap<String, Boolean>();

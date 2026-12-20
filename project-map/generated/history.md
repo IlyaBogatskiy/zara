@@ -4,6 +4,12 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 002680e 2026-12-20 CHANGELOG: move the admin command menu entry into 2.0.0
+
+- M CHANGELOG.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 1ecfd8d 2026-12-20 Admin bot: Telegram command menu scoped to the admin chat
 
 - M CHANGELOG.md

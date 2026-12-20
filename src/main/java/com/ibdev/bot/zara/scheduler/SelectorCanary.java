@@ -19,10 +19,14 @@ import static com.ibdev.bot.zara.client.ClothingSizes.WHOLE;
 import static com.ibdev.bot.zara.util.Sizes.equalsSize;
 
 /**
- * Periodically cross-checks the Selenium CSS selectors against the JSON API on one monitored product.
- * It reads the DOM only ({@code checkSizesAvailabilityViaDom}): the Selenium path prefers the page's
- * embedded product data, which would keep working — and hide a selector breakage — until that data
- * disappears and the selectors are suddenly the only source left.
+ * Periodically cross-checks the Selenium CSS selectors on one monitored product. It reads the DOM only
+ * ({@code checkSizesAvailabilityViaDom}): the Selenium path prefers the page's embedded product data,
+ * which would keep working — and hide a selector breakage — until that data disappears and the
+ * selectors are suddenly the only source left.
+ * <p>
+ * The reference is the JSON API when it answers. Akamai blocks the API for any client without the
+ * cookies its page script sets, so the API can be unavailable for good; the canary then compares
+ * against the embedded data of the same page instead of going blind, and skips only when neither exists.
  *
  * @author i.bogatskii
  */
@@ -58,26 +62,15 @@ public class SelectorCanary {
             return;
         }
 
-        final Map<String, Boolean> viaApi;
-        try {
-            final var apiSnapshot = this.zaraApiClient.checkSizesAvailability(ref.link());
-            viaApi = apiSnapshot == null ? null : apiSnapshot.sizes();
-        } catch (final Exception e) {
-            log.info("Canary: API unavailable ({}), Selenium not cross-checked — skipping.", e.getMessage());
-            return;
-        }
-        if (viaApi == null || viaApi.isEmpty()) {
-            log.info("Canary: API gave no data, Selenium not cross-checked — skipping.");
-            return;
-        }
+        final var viaApi = readApi(ref.link());
 
         final var driver = this.webDriverFactory.create();
         final var wait = this.webDriverFactory.createWait(driver);
         try {
+            final var pageClient = new ZaraPageClient(driver, wait, this.properties.getSelectors());
             final Map<String, Boolean> viaSelenium;
             try {
-                viaSelenium = new ZaraPageClient(driver, wait, this.properties.getSelectors())
-                        .checkSizesAvailabilityViaDom(ref.link()).sizes();
+                viaSelenium = pageClient.checkSizesAvailabilityViaDom(ref.link()).sizes();
             } catch (final Exception e) {
                 this.adminNotifier.alert(
                         "canary-selenium",
@@ -87,14 +80,23 @@ public class SelectorCanary {
                 return;
             }
 
-            final var problems = evaluate(viaApi, viaSelenium);
+            final var reference = viaApi != null ? viaApi : readEmbedded(pageClient, ref.link());
+            if (reference == null) {
+                log.info("Canary: neither the API nor the page's embedded data is available, selectors not cross-checked — skipping.");
+                return;
+            }
+            final var source = viaApi != null ? "API" : "встроенные данные страницы";
+
+            final var problems = evaluate(reference, viaSelenium);
             if (problems.isEmpty()) {
-                log.info("Canary OK: Selenium and API agree on {} ({} sizes).", productKey, viaApi.size() - 1);
+                log.info("Canary OK: Selenium selectors and {} agree on {} ({} sizes).",
+                        viaApi != null ? "the API" : "the embedded data", productKey, reference.size() - 1);
             } else {
                 PageDumper.dump(driver, "canary-mismatch");
                 this.adminNotifier.alert(
                         "canary-mismatch",
-                        "Канарейка: Selenium и API разошлись на " + ref.link() + "\n" + String.join("\n", problems)
+                        "Канарейка: CSS-селекторы Selenium разошлись с источником «" + source + "» на " + ref.link()
+                                + "\n" + String.join("\n", problems)
                                 + "\nСохранён дамп страницы (dumps/) для разбора."
                 );
             }
@@ -104,9 +106,31 @@ public class SelectorCanary {
     }
 
     /**
-     * Compares the API and Selenium availability snapshots and returns the human-readable problems
+     * The API's availability, or null when it is blocked, failing or empty — the caller then falls
+     * back to the page's embedded data.
+     */
+    private Map<String, Boolean> readApi(final String link) {
+        try {
+            final var snapshot = this.zaraApiClient.checkSizesAvailability(link);
+            if (snapshot != null && snapshot.sizes() != null && !snapshot.sizes().isEmpty()) {
+                return snapshot.sizes();
+            }
+            log.info("Canary: API gave no data, comparing against the page's embedded data.");
+        } catch (final Exception e) {
+            log.info("Canary: API unavailable ({}), comparing against the page's embedded data.", e.getMessage());
+        }
+        return null;
+    }
+
+    private Map<String, Boolean> readEmbedded(final ZaraPageClient pageClient, final String link) {
+        final var snapshot = pageClient.embeddedSnapshot(link);
+        return snapshot == null || snapshot.sizes() == null || snapshot.sizes().isEmpty() ? null : snapshot.sizes();
+    }
+
+    /**
+     * Compares the reference (API or embedded data) and Selenium availability snapshots and returns the human-readable problems
      * worth alerting on — empty means the two agree. The comparison is on STOCK, not mere key
-     * presence: the failure the canary exists to catch is "API sees buyable sizes, Selenium sees
+     * presence: the failure the canary exists to catch is "the reference sees buyable sizes, Selenium sees
      * none" (the historical silent-monitoring-death, everything read as out-of-stock). A fully
      * sold-out product, where Selenium legitimately collapses to the WHOLE "*" unavailable sentinel
      * while the API still enumerates each size as out-of-stock, is agreement — not a mismatch.
@@ -123,7 +147,7 @@ public class SelectorCanary {
                 return java.util.List.of();
             }
             return java.util.List.of(
-                    "Selenium показывает «товар недоступен», но по API в наличии: "
+                    "Selenium показывает «товар недоступен», но по источнику в наличии: "
                             + String.join(", ", apiInStock)
                             + " — вероятно бот-челлендж/гео-блок или сломан парсинг наличия."
             );
@@ -140,10 +164,10 @@ public class SelectorCanary {
             final var seleniumValue = lookup(selenium, size);
             if (seleniumValue == null) {
                 if (Boolean.TRUE.equals(entry.getValue())) {
-                    mismatches.add("• размер " + size + ": в наличии по API, но Selenium его не видит");
+                    mismatches.add("• размер " + size + ": в наличии по источнику, но Selenium его не видит");
                 }
             } else if (!seleniumValue.equals(entry.getValue())) {
-                mismatches.add("• размер " + size + ": API=" + inStock(entry.getValue())
+                mismatches.add("• размер " + size + ": источник=" + inStock(entry.getValue())
                         + ", Selenium=" + inStock(seleniumValue));
             }
         }
