@@ -1,7 +1,7 @@
 package com.ibdev.bot.zara.client;
 
-import com.ibdev.bot.zara.config.ZaraProperties;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 
@@ -9,10 +9,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
 
 /**
- * Offline coverage of the primary (JSON API) parse path against a saved real Zara response
- * (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out). The live
- * {@link ZaraApiClientTest} guards that the endpoint/structure still exists; this pins the parsing
- * logic (availability mapping, WHOLE aggregation, price exponent, full lineup) without needing network.
+ * Offline coverage of {@link ProductJsonParser} against a second saved real Zara product
+ * (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out; captured
+ * from the old products-details endpoint, whose array items have the same product shape the product
+ * page JSON carries). It pins the parsing logic (availability mapping, WHOLE aggregation, price
+ * exponent, full lineup) without needing network; {@link ZaraApiClientProductPageTest} covers the
+ * client on a product with sizes in stock.
  *
  * @author i.bogatskii
  */
@@ -32,7 +34,8 @@ class ZaraApiClientParsingTest {
     }
 
     private ProductJsonParser.ColorMatch match() throws Exception {
-        final var match = parser.matchFromBody(fixture(), COLOR_PRODUCT_ID);
+        final var product = JsonMapper.builder().build().readTree(fixture()).get(0);
+        final var match = parser.matchColor(product, COLOR_PRODUCT_ID);
         assertThat(match).as("color matched by productId").isNotNull();
         return match;
     }
@@ -54,26 +57,6 @@ class ZaraApiClientParsingTest {
         assertThat(snapshot.price().amount()).isEqualTo(1198L);
         assertThat(snapshot.price().currency()).isEqualTo("EUR");
         assertThat(snapshot.price().fractionDigits()).isEqualTo(2);
-    }
-
-    @Test
-    void buildEndpointAppendsUniqueCacheBustWhenEnabled() {
-        final var c = new ZaraApiClient(null, new ZaraProperties());
-
-        final var url1 = c.buildEndpoint("/me/en/", "123");
-        final var url2 = c.buildEndpoint("/me/en/", "123");
-
-        assertThat(url1).startsWith("https://www.zara.com/me/en/products-details?productIds=123&ajax=true&_=");
-        assertThat(url1).isNotEqualTo(url2);
-    }
-
-    @Test
-    void buildEndpointOmitsCacheBustWhenDisabled() {
-        final var props = new ZaraProperties();
-        props.getApi().setCacheBust(false);
-
-        assertThat(new ZaraApiClient(null, props).buildEndpoint("/me/en/", "123"))
-                .isEqualTo("https://www.zara.com/me/en/products-details?productIds=123&ajax=true");
     }
 
     @Test

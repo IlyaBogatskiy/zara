@@ -12,12 +12,21 @@ import org.springframework.web.client.RestClientException;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 
+import static com.ibdev.bot.zara.client.ClothingSizes.WHOLE;
+
 /**
- * Zara's own {@code products-details} JSON endpoint: fetching, block detection and the URL; the
- * parsing itself lives in {@link ProductJsonParser}, shared with the Selenium path.
+ * The fast JSON path: the product page's own JSON, {@code <product page>?ajax=true} — the request
+ * zara.com's front end makes on in-site navigation, answered with the same product object the page
+ * embeds as {@code viewPayload.product}. It replaced the {@code products-details} endpoint, which
+ * Akamai has refused since 2026-12 to any client without its page-script cookies. Fetching, block
+ * detection and the URL live here; the parsing lives in {@link ProductJsonParser}, shared with the
+ * Selenium path.
  *
  * @author i.bogatskii
  */
@@ -27,12 +36,12 @@ import java.util.regex.Pattern;
 public class ZaraApiClient {
 
     /**
-     * Store region/language from the link path, e.g. "/me/en/".
+     * A product page path under a store, e.g. "/me/en/lace-midi-dress-p08613999.html".
      */
-    private static final Pattern STORE_PATH = Pattern.compile("^(/[a-z]{2}/[a-z]{2}/)");
+    private static final Pattern PRODUCT_PAGE_PATH = Pattern.compile("^/[a-z]{2}/[a-z]{2}/[^/]+\\.html$");
 
     /**
-     * Substrings that only an Akamai bot-challenge page contains, never the products-details JSON.
+     * Substrings that only an Akamai bot-challenge page contains, never the product JSON.
      */
     private static final List<String> CHALLENGE_MARKERS = List.of("bm-verify", "/_sec/verify");
 
@@ -44,41 +53,53 @@ public class ZaraApiClient {
     /**
      * Live snapshot: size availability (size → inStock, plus WHOLE "*" → whether any
      * size is in stock) and the current price. The contract matches
-     * ZaraPageClient.checkSizesAvailability.
+     * ZaraPageClient.checkSizesAvailability. A product taken off sale (HTTP 410) is wholly
+     * unavailable — {@code {"*": false}}, like the Selenium "product unavailable" page.
      */
     public ProductSnapshot checkSizesAvailability(final String link) {
-        return this.parser.toSnapshot(findColor(link));
+        final var endpoint = buildEndpoint(link);
+        if (endpoint == null) {
+            return null;
+        }
+        final var body = fetchWithRetry(endpoint);
+        if (body.isEmpty()) {
+            return new ProductSnapshot(Map.of(WHOLE.getSize(), false), null);
+        }
+        return this.parser.toSnapshot(matchFromBody(body.get(), colorProductId(link)));
     }
 
     /**
      * Product card. The convention matches ZaraPageClient.loadProductCard:
      * sizeDetails carries the FULL size lineup, each with its real availability
      * (sizeAvailability=true means in stock), so the user can pick any size to track.
+     * A product taken off sale has no card.
      */
     public ProductCard loadProductCard(final String link) {
-        return this.parser.toCard(findColor(link), link);
-    }
-
-    private ColorMatch findColor(final String link) {
-        final var uri = URI.create(link);
-        final var colorProductId = ProductLinks.colorProductId(uri);
-        final var storePath = storePath(uri);
-        if (colorProductId == null || storePath == null) {
-            log.info("Link {} has no v1/store path, Zara API not applicable.", link);
+        final var endpoint = buildEndpoint(link);
+        if (endpoint == null) {
             return null;
         }
-
-        return matchFromBody(fetchWithRetry(buildEndpoint(storePath, colorProductId)), colorProductId);
+        final var body = fetchWithRetry(endpoint);
+        if (body.isEmpty()) {
+            return null;
+        }
+        return this.parser.toCard(matchFromBody(body.get(), colorProductId(link)), link);
     }
 
     /**
-     * Builds the products-details URL, appending a unique cache-bust param (when {@code api.cache-bust}
-     * is on) so Akamai returns fresh availability instead of its ~9 min edge cache — the fix for late
-     * restock alerts. The seq is seeded from wall-clock so it stays unique across restarts too.
+     * The product page JSON URL: always on www.zara.com with only the link's path, so a link to another
+     * host never makes the bot fetch it; null when the link is not a store product page. A unique
+     * cache-bust param (when {@code api.cache-bust} is on) keeps Akamai's edge cache from serving stale
+     * availability — the fix for late restock alerts. The seq is seeded from wall-clock so it stays
+     * unique across restarts too.
      */
-    String buildEndpoint(final String storePath, final String colorProductId) {
-        final var endpoint = "https://www.zara.com" + storePath
-                + "products-details?productIds=" + colorProductId + "&ajax=true";
+    String buildEndpoint(final String link) {
+        final var path = URI.create(link).getPath();
+        if (path == null || !PRODUCT_PAGE_PATH.matcher(path).matches()) {
+            log.info("Link {} is not a Zara store product page, Zara API not applicable.", link);
+            return null;
+        }
+        final var endpoint = "https://www.zara.com" + path + "?ajax=true";
         if (this.properties.getApi().isCacheBust()) {
             return endpoint + "&_=" + this.cacheBustSeq.incrementAndGet();
         }
@@ -86,12 +107,24 @@ public class ZaraApiClient {
     }
 
     /**
-     * Finds the color node whose productId matches within a raw response body. An Akamai challenge
-     * page served with HTTP 200 is reported as a block before any JSON parsing.
+     * Finds the linked color in a raw product page JSON body. An Akamai challenge page served with
+     * HTTP 200 is reported as a block before any JSON parsing; a body without a product (Zara's ajax
+     * redirect, {@code {"location": ...}}) yields null.
      */
     ColorMatch matchFromBody(final String body, final String colorProductId) {
         requireNotChallenge(body);
-        return this.parser.matchFromBody(body, colorProductId);
+        final var root = this.parser.readProduct(body);
+        final var product = root == null ? null : root.get("product");
+        if (product == null || !product.isObject()) {
+            log.info("Zara product page JSON has no product (redirect: {}).",
+                    root == null ? null : root.path("location").asString());
+            return null;
+        }
+        return this.parser.matchColor(product, colorProductId);
+    }
+
+    private static String colorProductId(final String link) {
+        return ProductLinks.colorProductId(URI.create(link));
     }
 
     /**
@@ -112,21 +145,27 @@ public class ZaraApiClient {
     }
 
     /**
-     * A single transient network failure must not drop the request into the heavy Selenium fallback.
-     * A 403 is Akamai refusing this client, not a transient failure: retrying it only doubles the cost
-     * of the block, so it surfaces at once as {@link ZaraBlockedException}.
+     * The response body, or empty only when Zara answers 410 Gone (the product was taken off sale — a
+     * definite answer, never retried); a 2xx without a body reads as "" so it is "no data", never
+     * mistaken for a sold-out product. A single transient network failure must not drop the request
+     * into the heavy Selenium fallback, so it is retried once. A 403 is Akamai refusing this client, not
+     * a transient failure: retrying it only doubles the cost of the block, so it surfaces at once as
+     * {@link ZaraBlockedException}.
      */
-    private String fetchWithRetry(final String endpoint) {
+    private Optional<String> fetchWithRetry(final String endpoint) {
         RestClientException lastFailure = null;
 
         for (var attempt = 1; attempt <= 2; attempt++) {
             try {
-                return this.zaraRestClient.get()
+                return Optional.of(Objects.requireNonNullElse(this.zaraRestClient.get()
                         .uri(endpoint)
                         .retrieve()
-                        .body(String.class);
+                        .body(String.class), ""));
             } catch (final HttpClientErrorException.Forbidden e) {
                 throw new ZaraBlockedException("Zara API blocked: HTTP 403");
+            } catch (final HttpClientErrorException.Gone e) {
+                log.info("Zara product page {} is gone (HTTP 410): taken off sale.", endpoint);
+                return Optional.empty();
             } catch (final RestClientException e) {
                 lastFailure = e;
                 log.info("Zara API attempt {} failed: {}", attempt, e.getMessage());
@@ -141,15 +180,5 @@ public class ZaraApiClient {
         }
 
         throw lastFailure;
-    }
-
-    private String storePath(final URI uri) {
-        final var path = uri.getPath();
-        if (path == null) {
-            return null;
-        }
-
-        final var matcher = STORE_PATH.matcher(path);
-        return matcher.find() ? matcher.group(1) : null;
     }
 }

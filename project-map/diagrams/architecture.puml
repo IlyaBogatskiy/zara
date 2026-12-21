@@ -8,7 +8,7 @@ actor "Telegram user" as user
 actor "Operator" as operator
 cloud "Telegram Bot API\n(user bot)" as tg
 cloud "Telegram Bot API\n(admin bot)" as tgAdmin
-cloud "Zara products-details JSON\n(Akamai-fronted)" as zapi
+cloud "Zara product page JSON\n(?ajax=true, Akamai-fronted)" as zapi
 cloud "zara.com product page" as zweb
 node "Selenium Grid / local Chrome" as selenium
 database "PostgreSQL" as pg
@@ -97,11 +97,11 @@ pageService --> apiClient : API first
 pageService --> apiHealth : record outcome, shouldTryApi()
 pageService --> driverFactory : Selenium fallback driver
 pageService --> pageClient : parse product DOM
-apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers\n403 / challenge page = ZaraBlockedException
+apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers\n403 / challenge page = ZaraBlockedException\n410 Gone = taken off sale ({"*": false})
 driverFactory --> selenium : create driver
 pageClient --> selenium : drive page
 selenium --> zweb : load page
-apiClient --> jsonParser : parse products-details
+apiClient --> jsonParser : parse page JSON product
 pageClient --> jsonParser : parse embedded viewPayload.product (first)
 pageClient --> dumper : unrecognized DOM (CSS fallback)
 dumper --> dumps : write dump

@@ -37,13 +37,15 @@ public class ZaraProperties {
     @Setter
     public static class Api {
         /**
-         * The fast JSON path (products-details). false — everything goes through Selenium.
+         * The fast JSON path (the product page's JSON, {@code ?ajax=true}). false — everything goes
+         * through Selenium.
          */
         private boolean enabled = true;
 
         /**
          * Append a unique query param to every API request so Akamai serves fresh data instead of its
-         * edge cache. Zara's products-details response is {@code Cache-Control: max-age=531} (~9 min),
+         * edge cache. Zara's product JSON is edge-cached for minutes (the product page JSON was seen with
+         * {@code Cache-Control: max-age} up to 595 s on 2026-12-22, the old products-details with 531 s),
          * so a cached read can report stale stock for minutes — the #1 cause of late restock alerts.
          * Busting the cache keeps the API's speed (~0.4 s) while giving live availability. Turn off only
          * if the always-origin traffic starts drawing Akamai's attention.

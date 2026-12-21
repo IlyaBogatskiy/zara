@@ -13,9 +13,10 @@ import static com.ibdev.bot.zara.client.ClothingSizes.WHOLE;
 import static com.ibdev.bot.zara.util.ProductLinks.extractProductId;
 
 /**
- * Parses Zara's product JSON into the bot's model. Both sources speak the same shape: the
- * {@code products-details} API returns an array of products, and every product page embeds one such
- * product as {@code window.zara.viewPayload.product}; each carries {@code name} and
+ * Parses Zara's product JSON into the bot's model. Every source speaks the same product shape: the
+ * product page's JSON ({@code ?ajax=true}) carries it as {@code product}, the rendered page embeds it
+ * as {@code window.zara.viewPayload.product}, and the old {@code products-details} endpoint returned
+ * an array of them; each carries {@code name} and
  * {@code detail.colors[]} with {@code productId}, {@code sizes[].availability}, {@code price} and
  * {@code pricing.price.currency}. Pure (no I/O), so it is exercised offline against saved responses.
  *
@@ -39,28 +40,6 @@ final class ProductJsonParser {
     private final JsonMapper jsonMapper = JsonMapper.builder().build();
 
     record ColorMatch(String productName, JsonNode color) {
-    }
-
-    /**
-     * Finds the color whose productId matches within a {@code products-details} response body (an
-     * array of products).
-     */
-    ColorMatch matchFromBody(final String body, final String colorProductId) {
-        final var root = this.jsonMapper.readTree(body);
-        if (root == null || !root.isArray() || root.isEmpty()) {
-            log.info("Zara API returned no products for productId {}.", colorProductId);
-            return null;
-        }
-
-        for (final JsonNode product : root) {
-            final var match = matchColor(product, colorProductId);
-            if (match != null) {
-                return match;
-            }
-        }
-
-        log.info("Zara API response has no color with productId {}.", colorProductId);
-        return null;
     }
 
     /**

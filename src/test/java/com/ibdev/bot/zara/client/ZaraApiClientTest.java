@@ -22,7 +22,7 @@ class ZaraApiClientTest {
     @Test
     void checksAvailabilityViaLiveApi() {
         final var snapshot = client.checkSizesAvailability(
-                "https://www.zara.com/me/en/slogan-print-pocket-t-shirt-p03992419.html?v1=500559589&v2=2432042"
+                "https://www.zara.com/me/en/combined-lace-midi-dress-p08613999.html?v1=618972876"
         );
 
         assertNotNull(snapshot, "API должен вернуть снапшот товара");
@@ -38,11 +38,11 @@ class ZaraApiClientTest {
 
     @Test
     void loadsFullSizeLineupViaLiveApi() {
-        final var link = "https://www.zara.com/me/en/slogan-print-pocket-t-shirt-p03992419.html?v1=500559589&v2=2432042";
+        final var link = "https://www.zara.com/me/en/combined-lace-midi-dress-p08613999.html?v1=618972876";
         final var card = client.loadProductCard(link);
 
         assertNotNull(card, "API должен вернуть карточку");
-        assertEquals("03992419", card.getProductKey());
+        assertEquals("08613999", card.getProductKey());
         assertNotNull(card.getName());
         assertFalse(card.getName().isBlank());
         assertNotNull(card.getSizeDetails(), "линейка размеров не должна быть null");
@@ -58,17 +58,23 @@ class ZaraApiClientTest {
         assertEquals(expected, actual, "линейка карточки совпадает с наличием (размеры в наличии тоже включены)");
     }
 
+    /**
+     * Zara answers 410 Gone for a product taken off sale (this T-shirt since 2026-12): the product is
+     * wholly unavailable, not "no data".
+     */
     @Test
-    void returnsNullWhenLinkHasNoColorProductId() {
-        assertNull(client.checkSizesAvailability(
-                "https://www.zara.com/me/en/slogan-print-pocket-t-shirt-p03992419.html"
-        ));
+    void productTakenOffSaleIsWhollyUnavailable() {
+        final var snapshot = client.checkSizesAvailability(
+                "https://www.zara.com/me/en/slogan-print-pocket-t-shirt-p03992419.html?v1=500559589");
+
+        assertNotNull(snapshot);
+        assertEquals(java.util.Map.of(WHOLE.getSize(), false), snapshot.sizes());
     }
 
     @Test
-    void returnsNullForUnknownProductId() {
+    void unknownColorOfALiveProductGivesNoData() {
         assertNull(client.checkSizesAvailability(
-                "https://www.zara.com/me/en/whatever-p00000000.html?v1=999999999"
+                "https://www.zara.com/me/en/combined-lace-midi-dress-p08613999.html?v1=999999999"
         ));
     }
 }

@@ -35,7 +35,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `ProductSnapshot`
 - `SizeInfo`
 - `WebDriverFactory`: Creates WebDriver instances: a local ChromeDriver by default, or a RemoteWebDriver when zara.driver.remote-url points to a Selenium Grid / standalone-chrome container (the Docker Compose setup).
-- `ZaraApiClient`: Zara's own products-details JSON endpoint: fetching, block detection and the URL; the parsing itself lives in ProductJsonParser, shared with the Selenium path.
+- `ZaraApiClient`: The fast JSON path: the product page's own JSON, <product page>?ajax=true — the request zara.com's front end makes on in-site navigation, answered with the same product object the page embeds as viewPayload.product.
 - `ZaraBlockedException`: Zara's edge (Akamai) refused the request: an HTTP 403, or an HTTP 200 that carries a bot-challenge page instead of the JSON.
 - `ZaraPageClient`
 - `ZaraPageLoadException`: The browser could not load the product page at all and shows its own network error page (for example ERR_CERT_VERIFIER_CHANGED).
@@ -123,7 +123,8 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `ProductJsonParserTest`: The card keeps Zara's "coming back" sizes apart from plain out-of-stock ones: back_soon and coming_soon stay not-in-stock (monitoring is unchanged) but are flagged comingSoon so the picker can say «скоро в продаже».
 - `WebDriverFactoryTest`: Guards the WebDriver page-load timeout wiring — the bound that keeps a hung Selenium scrape from blocking the single-threaded scheduler (the observed 50 s tick).
 - `ZaraApiClientBlockTest`: How the API client reacts when Akamai blocks it.
-- `ZaraApiClientParsingTest`: Offline coverage of the primary (JSON API) parse path against a saved real Zara response (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out).
+- `ZaraApiClientParsingTest`: Offline coverage of ProductJsonParser against a second saved real Zara product (fixtures/zara-products-details.json — the "100% EXTRA SOFT WOOL JUMPER", fully sold out; captured from the old products-details endpoint, whose array items have the same product shape the product page JSON carries).
+- `ZaraApiClientProductPageTest`: The fast path reads the product page's own JSON (<product page>?ajax=true, what zara.com's front end loads on in-site navigation) instead of the products-details endpoint, which Akamai refuses to a client without its page-script cookies.
 - `ZaraApiClientTest`
 - `ZaraPageClientDomTest`: The CSS-selector path against the failures seen live on 2026-12-20 in the Docker Chrome: an add-to-cart click that the page drops (about one load in ten; a second click opened the sizes popup at once), and Chrome's own network error page shown instead of the product.
 - `ZaraPageClientEmbeddedDataTest`: The Selenium path reads availability from the product data Zara embeds in every product page (window.zara.viewPayload.product, the same shape as the products-details API) and falls back to the CSS selectors only when that data is missing or has no matching color.
@@ -174,6 +175,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### service.page
 
 - `ApiHealthTrackerTest`
+- `PageServiceImplFallbackTest`: Whatever goes wrong with the fast JSON path (the product page's ?ajax=true), monitoring keeps running on the Selenium scrape: a block, an error or an empty answer falls back to it, and after repeated failures the circuit breaker stops trying the JSON path for a while.
 
 ### service.subscription
 

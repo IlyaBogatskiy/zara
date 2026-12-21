@@ -4,16 +4,16 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 280 run, 0 failed, 0 skipped.
+Tests: 295 run, 0 failed, 0 skipped.
 
 ## Totals
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| INSTRUCTION | 11265 | 13455 | 83.7 |
-| BRANCH | 952 | 1336 | 71.3 |
-| LINE | 2244 | 2775 | 80.9 |
-| METHOD | 374 | 431 | 86.8 |
+| INSTRUCTION | 11391 | 13472 | 84.6 |
+| BRANCH | 968 | 1338 | 72.3 |
+| LINE | 2272 | 2778 | 81.8 |
+| METHOD | 376 | 429 | 87.6 |
 
 ## By package
 
@@ -23,11 +23,11 @@ Tests: 280 run, 0 failed, 0 skipped.
 | admin | 91.1 | 81.6 | 449 |
 | api | 0.0 | 0.0 | 33 |
 | cache | 34.8 | n/a | 23 |
-| client | 70.3 | 54.7 | 435 |
+| client | 72.4 | 59.3 | 438 |
 | config | 98.8 | 100.0 | 81 |
 | notify | 91.5 | 80.1 | 363 |
 | scheduler | 88.9 | 85.8 | 458 |
-| service.page | 48.4 | 50.0 | 93 |
+| service.page | 66.7 | 65.2 | 93 |
 | service.subscription | 88.6 | 67.3 | 220 |
 | storage | 17.9 | 25.0 | 28 |
 | storage.model | 100.0 | 100.0 | 29 |
@@ -43,12 +43,12 @@ Tests: 280 run, 0 failed, 0 skipped.
 | api.OperatorController.UnsubscribeRequest | 0.0 | 1 |
 | client.WebDriverFactory.new ChromeDriver() {...} | 0.0 | 6 |
 | client.WebDriverFactory.new RemoteWebDriver() {...} | 0.0 | 6 |
-| service.page.PageServiceImpl | 2.5 | 39 |
 | storage.LegacyDataMigration | 17.9 | 23 |
 | client.WebDriverFactory | 28.6 | 15 |
 | ZaraBotApplication | 33.3 | 2 |
 | cache.ProductCardCache | 34.8 | 15 |
 | client.PageDumper | 38.1 | 13 |
+| service.page.PageServiceImpl | 42.5 | 23 |
 | client.ZaraParsingException | 50.0 | 2 |
 | config.TelegramBotConfig | 50.0 | 1 |
 | client.ZaraPageClient | 68.1 | 65 |

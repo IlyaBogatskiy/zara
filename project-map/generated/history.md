@@ -4,6 +4,39 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 24ae3a9 2026-12-22 API path reads the product page JSON (?ajax=true) instead of products-details
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/diagrams/deployment.puml
+- M project-map/diagrams/deployment.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ProductJsonParser.java
+- M src/main/java/com/ibdev/bot/zara/client/ZaraApiClient.java
+- M src/main/java/com/ibdev/bot/zara/config/ZaraProperties.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientBlockTest.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientParsingTest.java
+- A src/test/java/com/ibdev/bot/zara/client/ZaraApiClientProductPageTest.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientTest.java
+- A src/test/java/com/ibdev/bot/zara/service/page/PageServiceImplFallbackTest.java
+- A src/test/resources/fixtures/zara-product-page-ajax.json
+
+## 723758c 2026-12-21 Selenium path: a page load of 5 s or more logs its five slowest resources from Resource Timing
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- M src/test/java/com/ibdev/bot/zara/client/FakeZaraPage.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraPageClientDomTest.java
+
 ## dba02af 2026-12-21 Selenium path: a page-load timeout is a load failure, not a selector breakage; log page-load stages and Selenium session timings
 
 - M CHANGELOG.md

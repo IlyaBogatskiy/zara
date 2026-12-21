@@ -4,7 +4,7 @@ skinparam shadowing false
 
 actor "Operator (this host)" as operator
 cloud "Telegram Bot API" as tg
-cloud "Zara products-details JSON\n(Akamai-fronted)" as zapi
+cloud "Zara product page JSON\n(?ajax=true, Akamai-fronted)" as zapi
 cloud "zara.com" as zweb
 
 node "Docker host" {

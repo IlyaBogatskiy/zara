@@ -28,11 +28,10 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
  */
 class ZaraApiClientBlockTest {
 
-    private static final String COLOR_PRODUCT_ID = "495689401";
-    private static final String LINK =
-            "https://www.zara.com/me/en/100-extra-soft-wool-jumper-p09598104.html?v1=" + COLOR_PRODUCT_ID;
-    private static final String ENDPOINT =
-            "https://www.zara.com/me/en/products-details?productIds=" + COLOR_PRODUCT_ID + "&ajax=true";
+    private static final String COLOR_PRODUCT_ID = "618972876";
+    private static final String PAGE = "https://www.zara.com/me/en/combined-lace-midi-dress-p08613999.html";
+    private static final String LINK = PAGE + "?v1=" + COLOR_PRODUCT_ID;
+    private static final String ENDPOINT = PAGE + "?ajax=true";
 
     private final RestClient.Builder builder = RestClient.builder();
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(this.builder).build();
@@ -45,7 +44,7 @@ class ZaraApiClientBlockTest {
     }
 
     private static String fixture() throws Exception {
-        try (var in = ZaraApiClientBlockTest.class.getResourceAsStream("/fixtures/zara-products-details.json")) {
+        try (var in = ZaraApiClientBlockTest.class.getResourceAsStream("/fixtures/zara-product-page-ajax.json")) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         }
     }
