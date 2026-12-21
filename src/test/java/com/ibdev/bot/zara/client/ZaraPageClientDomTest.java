@@ -114,6 +114,45 @@ class ZaraPageClientDomTest {
                         .contains("response 312 ms", "DOM ready 2405 ms", "load 4118 ms", "187 resources", LINK));
     }
 
+    /**
+     * A load slower than the threshold also names the page's slowest resources (Resource Timing), so the
+     * log shows which script or request held the page up.
+     */
+    @Test
+    void slowPageLoadNamesItsSlowestResources() {
+        final var appender = capture();
+        try {
+            timedClient(Duration.ZERO).checkSizesAvailability(LINK);
+        } finally {
+            release(appender);
+        }
+
+        assertThat(appender.list).map(ILoggingEvent::getFormattedMessage)
+                .anySatisfy(line -> assertThat(line)
+                        .startsWith("Slowest resources of ")
+                        .contains(LINK)
+                        .contains(FakeZaraPage.SLOWEST_RESOURCES.get(0) + "; " + FakeZaraPage.SLOWEST_RESOURCES.get(1)));
+    }
+
+    @Test
+    void fastPageLoadDoesNotListResources() {
+        final var appender = capture();
+        try {
+            timedClient(Duration.ofMinutes(1)).checkSizesAvailability(LINK);
+        } finally {
+            release(appender);
+        }
+
+        assertThat(appender.list).map(ILoggingEvent::getFormattedMessage)
+                .noneSatisfy(line -> assertThat(line).startsWith("Slowest resources of "));
+    }
+
+    private ZaraPageClient timedClient(final Duration slowLoad) {
+        final var driver = FakeZaraPage.driver(this.selectors, null);
+        return new ZaraPageClient(driver, new WebDriverWait(driver, Duration.ofSeconds(1)), this.selectors,
+                Duration.ofMillis(20), slowLoad);
+    }
+
     @Test
     void pageLoadTimeoutIsLogged() {
         final var appender = capture();

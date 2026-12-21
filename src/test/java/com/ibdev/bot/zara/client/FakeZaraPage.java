@@ -120,11 +120,21 @@ public final class FakeZaraPage {
      */
     static final List<Long> NAVIGATION_TIMING = List.of(312L, 2405L, 4118L, 187L);
 
+    /**
+     * The page's slowest resources as the page client's resource script describes them, slowest first.
+     */
+    static final List<String> SLOWEST_RESOURCES = List.of(
+            "3120 ms from 410 ms script https://static.zara.net/stdstatic/6.12.0/js/chunk-vendor.js",
+            "1874 ms from 520 ms fetch https://www.zara.com/me/en/products-details");
+
     private static Object script(final InvocationOnMock invocation, final String embeddedProductJson,
                                  final String networkError) {
         final String script = invocation.getArgument(0);
         if (script.contains("viewPayload")) {
             return embeddedProductJson;
+        }
+        if (script.contains("getEntriesByType('resource').slice()")) {
+            return SLOWEST_RESOURCES;
         }
         if (script.contains("getEntriesByType")) {
             return NAVIGATION_TIMING;

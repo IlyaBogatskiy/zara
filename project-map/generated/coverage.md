@@ -4,16 +4,16 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 278 run, 0 failed, 0 skipped.
+Tests: 280 run, 0 failed, 0 skipped.
 
 ## Totals
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| INSTRUCTION | 11203 | 13386 | 83.7 |
-| BRANCH | 948 | 1330 | 71.3 |
-| LINE | 2231 | 2760 | 80.8 |
-| METHOD | 372 | 429 | 86.7 |
+| INSTRUCTION | 11265 | 13455 | 83.7 |
+| BRANCH | 952 | 1336 | 71.3 |
+| LINE | 2244 | 2775 | 80.9 |
+| METHOD | 374 | 431 | 86.8 |
 
 ## By package
 
@@ -23,7 +23,7 @@ Tests: 278 run, 0 failed, 0 skipped.
 | admin | 91.1 | 81.6 | 449 |
 | api | 0.0 | 0.0 | 33 |
 | cache | 34.8 | n/a | 23 |
-| client | 69.8 | 54.3 | 420 |
+| client | 70.3 | 54.7 | 435 |
 | config | 98.8 | 100.0 | 81 |
 | notify | 91.5 | 80.1 | 363 |
 | scheduler | 88.9 | 85.8 | 458 |
@@ -51,5 +51,5 @@ Tests: 278 run, 0 failed, 0 skipped.
 | client.PageDumper | 38.1 | 13 |
 | client.ZaraParsingException | 50.0 | 2 |
 | config.TelegramBotConfig | 50.0 | 1 |
-| client.ZaraPageClient | 66.7 | 63 |
+| client.ZaraPageClient | 68.1 | 65 |
 | telegram.ZaraTelegramListener | 74.5 | 124 |

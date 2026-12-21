@@ -4,6 +4,19 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## dba02af 2026-12-21 Selenium path: a page-load timeout is a load failure, not a selector breakage; log page-load stages and Selenium session timings
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/main/java/com/ibdev/bot/zara/client/WebDriverFactory.java
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageLoadException.java
+- M src/test/java/com/ibdev/bot/zara/client/FakeZaraPage.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraPageClientDomTest.java
+
 ## c2c5f56 2026-12-21 Log digest folds repeated WARN/ERROR lines into one block with count, time span and up to three variants
 
 - M CHANGELOG.md

@@ -44,6 +44,12 @@ public class ZaraPageClient {
     private static final int MAX_ADD_CLICKS = 3;
 
     /**
+     * A page load at least this long also logs its slowest resources. A normal load in the Docker Chrome
+     * takes 2.5–4 s (2026-12-21); the slow ones that stretched monitoring ticks took 10–20 s.
+     */
+    private static final Duration SLOW_LOAD = Duration.ofSeconds(5);
+
+    /**
      * Chrome's network error page has {@code <body class="neterror">} and the code in {@code .error-code};
      * returns that code, or null on any other page.
      */
@@ -61,9 +67,22 @@ public class ZaraPageClient {
             + " return [Math.round(n.responseStart), Math.round(n.domContentLoadedEventEnd),"
             + " Math.round(n.loadEventEnd), performance.getEntriesByType('resource').length];";
 
+    private static final int SLOWEST_RESOURCES_SHOWN = 5;
+
+    /**
+     * The page's slowest resources, slowest first, each as "duration ms from start ms type url" with the
+     * URL's query dropped; the count comes in as the script argument.
+     */
+    private static final String SLOWEST_RESOURCES_SCRIPT = "return performance.getEntriesByType('resource').slice()"
+            + ".sort(function (a, b) { return b.duration - a.duration; })"
+            + ".slice(0, arguments[0])"
+            + ".map(function (r) { return Math.round(r.duration) + ' ms from ' + Math.round(r.startTime)"
+            + " + ' ms ' + r.initiatorType + ' ' + r.name.split('?')[0]; });";
+
     private final WebDriver webDriver;
     private final WebDriverWait webDriverWait;
     private final Duration reclickAfter;
+    private final Duration slowLoad;
     private final ProductJsonParser parser = new ProductJsonParser();
 
     private final By productName;
@@ -86,12 +105,19 @@ public class ZaraPageClient {
      */
     public ZaraPageClient(final WebDriver webDriver, final WebDriverWait webDriverWait,
                           final ZaraProperties.Selectors selectors) {
-        this(webDriver, webDriverWait, selectors, RECLICK_AFTER);
+        this(webDriver, webDriverWait, selectors, RECLICK_AFTER, SLOW_LOAD);
     }
 
     ZaraPageClient(final WebDriver webDriver, final WebDriverWait webDriverWait,
                    final ZaraProperties.Selectors selectors, final Duration reclickAfter) {
+        this(webDriver, webDriverWait, selectors, reclickAfter, SLOW_LOAD);
+    }
+
+    ZaraPageClient(final WebDriver webDriver, final WebDriverWait webDriverWait,
+                   final ZaraProperties.Selectors selectors, final Duration reclickAfter,
+                   final Duration slowLoad) {
         this.reclickAfter = reclickAfter;
+        this.slowLoad = slowLoad;
         this.webDriver = webDriver;
         this.webDriverWait = webDriverWait;
         this.productName = By.cssSelector(selectors.getProductName());
@@ -384,6 +410,27 @@ public class ZaraPageClient {
             throw new ZaraPageLoadException("Browser could not load " + link + ": " + code);
         }
         logLoaded(link, elapsed);
+        if (elapsed >= this.slowLoad.toMillis()) {
+            logSlowestResources(link, elapsed);
+        }
+    }
+
+    /**
+     * For a slow load: the page's {@link #SLOWEST_RESOURCES_SHOWN} slowest resources from Resource Timing —
+     * duration, start (ms from navigation start), type and URL without the query — so the log shows
+     * which script or request held the page up.
+     */
+    private void logSlowestResources(final String link, final long elapsed) {
+        try {
+            final var slowest = ((JavascriptExecutor) this.webDriver)
+                    .executeScript(SLOWEST_RESOURCES_SCRIPT, SLOWEST_RESOURCES_SHOWN);
+            if (slowest instanceof List<?> lines && !lines.isEmpty()) {
+                log.info("Slowest resources of {} (loaded in {} ms): {}", link, elapsed,
+                        String.join("; ", lines.stream().map(String::valueOf).toList()));
+            }
+        } catch (final Exception e) {
+            log.debug("Resource Timing unreadable on {}: {}", link, e.getMessage());
+        }
     }
 
     /**
