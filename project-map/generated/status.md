@@ -10,7 +10,7 @@ Fingerprint: `src=c737cfe13cce1996086595070826f205ecf1e846 pom=8817fdadb37d2a168
 | coverage | fresh | 295 tests, 0 failed |
 | dependencies | fresh | |
 | structure | fresh | |
-| history | fresh | up to 0bc46f6 |
+| history | fresh | up to 6622d4c |
 | diagrams (svg) | fresh | |
 
 ## Diagrams that may lag behind the code

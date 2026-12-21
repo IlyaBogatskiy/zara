@@ -4,6 +4,18 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 6622d4c 2026-12-22 Release 2.1.0: ignore research folders, refresh the Akamai notes in README and CHANGELOG
+
+- M .gitignore
+- M CHANGELOG.md
+- M CLAUDE.md
+- M README.md
+- M pom.xml
+- M project-map/generated/coverage.md
+- M project-map/generated/dependencies.txt
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 0bc46f6 2026-12-22 API path reads the product page JSON (?ajax=true) instead of products-details
 
 - M CHANGELOG.md

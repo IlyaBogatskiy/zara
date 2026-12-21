@@ -1,0 +1,45 @@
+name: Zara JSON probe from a datacenter IP
+
+# Checks whether Zara's product page JSON (?ajax=true), the bot's fast path,
+# answers a cookieless client on a datacenter IP the way it does on a home IP.
+# Sends exactly the bot's request: HTTP/1.1, the ZaraApiConfig headers, a unique _= param.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/zara-datacenter-probe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the product page JSON five times
+        run: |
+          link='https://www.zara.com/me/en/combined-lace-midi-dress-p08613999.html?v1=618972876'
+          ip=$(curl -s https://checkip.amazonaws.com)
+          echo "::notice title=runner IP::${ip}"
+          for i in 1 2 3 4 5; do
+            result=$(curl -s --http1.1 -o body.json -w '%{http_code} %{time_total}s %{size_download}B' \
+              -H 'User-Agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36' \
+              -H 'Accept: application/json, text/plain, */*' \
+              -H 'Accept-Language: en-US,en;q=0.9' \
+              -H 'Referer: https://www.zara.com/' \
+              "${link}&ajax=true&_=$(date +%s%N)")
+            product=$(grep -c '"product"' body.json || true)
+            challenge=$(grep -cE 'bm-verify|_sec/verify' body.json || true)
+            echo "::notice title=attempt ${i}::${result} product=${product} challenge=${challenge}"
+            echo "| ${i} | ${result} | ${product} | ${challenge} |" >> rows.md
+            sleep 2
+          done
+          {
+            echo "Runner IP: ${ip}"
+            echo
+            echo "| # | status / time / size | product | challenge |"
+            echo "|---|---|---|---|"
+            cat rows.md
+          } >> "$GITHUB_STEP_SUMMARY"
