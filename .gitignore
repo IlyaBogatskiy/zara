@@ -36,3 +36,7 @@ build/
 
 ### Codex ###
 .codex/
+
+### Research (deep-research notes and reports) ###
+/reports/
+/research_notes/

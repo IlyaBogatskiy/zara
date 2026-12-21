@@ -4,7 +4,7 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
-## 24ae3a9 2026-12-22 API path reads the product page JSON (?ajax=true) instead of products-details
+## 0bc46f6 2026-12-22 API path reads the product page JSON (?ajax=true) instead of products-details
 
 - M CHANGELOG.md
 - M CLAUDE.md
