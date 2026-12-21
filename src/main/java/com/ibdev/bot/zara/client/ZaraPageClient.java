@@ -52,6 +52,15 @@ public class ZaraPageClient {
             + " var c = document.querySelector('.error-code');"
             + " return (c && c.textContent.trim()) || 'neterror';";
 
+    /**
+     * The loaded document's Navigation Timing as [response start, DOM ready, load end, resource count],
+     * whole ms from navigation start; null when the browser has no navigation entry.
+     */
+    private static final String NAVIGATION_TIMING_SCRIPT = "var n = performance.getEntriesByType('navigation')[0];"
+            + " if (!n) { return null; }"
+            + " return [Math.round(n.responseStart), Math.round(n.domContentLoadedEventEnd),"
+            + " Math.round(n.loadEventEnd), performance.getEntriesByType('resource').length];";
+
     private final WebDriver webDriver;
     private final WebDriverWait webDriverWait;
     private final Duration reclickAfter;
@@ -352,16 +361,49 @@ public class ZaraPageClient {
     }
 
     /**
-     * Opens the link and fails with {@link ZaraPageLoadException} when the browser shows its own network
-     * error page ({@code <body class="neterror">}, e.g. {@code ERR_CERT_VERIFIER_CHANGED}) instead of the
-     * product: otherwise the missing Zara markup would read as outdated selectors and alert the operator.
+     * Opens the link and fails with {@link ZaraPageLoadException} when the page did not load: the
+     * page-load cap was hit ("Timed out receiving message from renderer", 2026-12-21) or the browser shows
+     * its own network error page ({@code <body class="neterror">}, e.g. {@code ERR_CERT_VERIFIER_CHANGED}).
+     * Otherwise the missing Zara markup would read as outdated selectors and alert the operator. Every
+     * load is logged with its stages (see {@link #logLoaded}).
      */
     private void open(final String link) {
-        this.webDriver.get(link);
+        final var started = System.nanoTime();
+        try {
+            this.webDriver.get(link);
+        } catch (final TimeoutException e) {
+            final var elapsed = Duration.ofNanos(System.nanoTime() - started).toMillis();
+            log.warn("Page load timed out after {} ms: {}", elapsed, link);
+            throw new ZaraPageLoadException("Browser could not load " + link + ": page load timed out after "
+                    + elapsed + " ms", e);
+        }
+        final var elapsed = Duration.ofNanos(System.nanoTime() - started).toMillis();
         final var error = ((JavascriptExecutor) this.webDriver).executeScript(NETWORK_ERROR_SCRIPT);
         if (error instanceof String code) {
+            log.warn("Page load failed after {} ms with {}: {}", elapsed, code, link);
             throw new ZaraPageLoadException("Browser could not load " + link + ": " + code);
         }
+        logLoaded(link, elapsed);
+    }
+
+    /**
+     * One line per page load: the wall time of {@code driver.get} plus the document's own Navigation
+     * Timing — server response start, DOM ready, load end (ms from navigation start) and how many
+     * resources it fetched. A wall time well above the load end means the time went elsewhere: the
+     * driver round-trip, or a reload (an Akamai challenge page reloads itself into the product page).
+     */
+    private void logLoaded(final String link, final long elapsed) {
+        try {
+            final var timing = ((JavascriptExecutor) this.webDriver).executeScript(NAVIGATION_TIMING_SCRIPT);
+            if (timing instanceof List<?> values && values.size() == 4) {
+                log.info("Page loaded in {} ms (response {} ms, DOM ready {} ms, load {} ms, {} resources): {}",
+                        elapsed, values.get(0), values.get(1), values.get(2), values.get(3), link);
+                return;
+            }
+        } catch (final Exception e) {
+            log.debug("Navigation Timing unreadable on {}: {}", link, e.getMessage());
+        }
+        log.info("Page loaded in {} ms (no Navigation Timing): {}", elapsed, link);
     }
 
     /**

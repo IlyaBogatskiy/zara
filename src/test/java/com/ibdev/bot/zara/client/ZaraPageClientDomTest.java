@@ -1,8 +1,13 @@
 package com.ibdev.bot.zara.client;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.slf4j.LoggerFactory;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -72,5 +77,65 @@ class ZaraPageClientDomTest {
 
         assertThatThrownBy(() -> client.checkSizesAvailabilityViaDom(LINK)).isInstanceOf(ZaraPageLoadException.class);
         assertThatThrownBy(() -> client.loadProductCard(LINK)).isInstanceOf(ZaraPageLoadException.class);
+    }
+
+    /**
+     * The 2026-12-21 canary alert: Chrome hit the page-load cap ("Timed out receiving message from
+     * renderer") and the canary reported outdated selectors. A page that did not load is a load failure.
+     */
+    @Test
+    void pageLoadTimeoutIsALoadFailureNotASelectorFailure() {
+        final var client = client(FakeZaraPage.timingOutPage(), Duration.ofMillis(300));
+
+        assertThatThrownBy(() -> client.checkSizesAvailability(LINK))
+                .isInstanceOf(ZaraPageLoadException.class)
+                .hasMessageContaining("timed out")
+                .hasCauseInstanceOf(TimeoutException.class);
+        assertThatThrownBy(() -> client.checkSizesAvailabilityViaDom(LINK)).isInstanceOf(ZaraPageLoadException.class);
+        assertThatThrownBy(() -> client.loadProductCard(LINK)).isInstanceOf(ZaraPageLoadException.class);
+    }
+
+    /**
+     * Every page load logs how long it took and where the time went, from the browser's own Navigation
+     * Timing, so a slow tick can be traced to the server response, the page's scripts or its resources.
+     */
+    @Test
+    void pageLoadLogsItsStages() {
+        final var appender = capture();
+        try {
+            client(FakeZaraPage.driver(this.selectors, null), Duration.ofSeconds(1)).checkSizesAvailability(LINK);
+        } finally {
+            release(appender);
+        }
+
+        assertThat(appender.list).map(ILoggingEvent::getFormattedMessage)
+                .anySatisfy(line -> assertThat(line)
+                        .startsWith("Page loaded in ")
+                        .contains("response 312 ms", "DOM ready 2405 ms", "load 4118 ms", "187 resources", LINK));
+    }
+
+    @Test
+    void pageLoadTimeoutIsLogged() {
+        final var appender = capture();
+        try {
+            assertThatThrownBy(() -> client(FakeZaraPage.timingOutPage(), Duration.ofMillis(300))
+                    .checkSizesAvailability(LINK)).isInstanceOf(ZaraPageLoadException.class);
+        } finally {
+            release(appender);
+        }
+
+        assertThat(appender.list).map(ILoggingEvent::getFormattedMessage)
+                .anySatisfy(line -> assertThat(line).startsWith("Page load timed out after ").contains(LINK));
+    }
+
+    private static ListAppender<ILoggingEvent> capture() {
+        final var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        ((Logger) LoggerFactory.getLogger(ZaraPageClient.class)).addAppender(appender);
+        return appender;
+    }
+
+    private static void release(final ListAppender<ILoggingEvent> appender) {
+        ((Logger) LoggerFactory.getLogger(ZaraPageClient.class)).detachAppender(appender);
     }
 }

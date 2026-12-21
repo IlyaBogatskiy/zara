@@ -13,4 +13,8 @@ public class ZaraPageLoadException extends RuntimeException {
     public ZaraPageLoadException(final String message) {
         super(message);
     }
+
+    public ZaraPageLoadException(final String message, final Throwable cause) {
+        super(message, cause);
+    }
 }

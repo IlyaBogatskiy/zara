@@ -5,6 +5,7 @@ import org.mockito.invocation.InvocationOnMock;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -97,11 +98,36 @@ public final class FakeZaraPage {
                 }));
     }
 
+    /**
+     * A page whose {@code driver.get} hits the page-load timeout, as on 2026-12-21 when Chrome answered
+     * "Timed out receiving message from renderer" after the 20 s cap.
+     */
+    public static WebDriver timingOutPage() {
+        return mock(WebDriver.class, withSettings()
+                .extraInterfaces(JavascriptExecutor.class)
+                .defaultAnswer(invocation -> switch (invocation.getMethod().getName()) {
+                    case "get" -> throw new TimeoutException("timeout: Timed out receiving message from renderer: 17.919");
+                    case "executeScript" -> script(invocation, null, null);
+                    case "findElements" -> List.of();
+                    case "findElement" -> throw new NoSuchElementException(invocation.getArgument(0).toString());
+                    default -> RETURNS_DEFAULTS.answer(invocation);
+                }));
+    }
+
+    /**
+     * The browser's Navigation Timing of the loaded document, as the page client's timing script returns
+     * it: response start, DOM ready and load end in ms from navigation start, and the resource count.
+     */
+    static final List<Long> NAVIGATION_TIMING = List.of(312L, 2405L, 4118L, 187L);
+
     private static Object script(final InvocationOnMock invocation, final String embeddedProductJson,
                                  final String networkError) {
         final String script = invocation.getArgument(0);
         if (script.contains("viewPayload")) {
             return embeddedProductJson;
+        }
+        if (script.contains("getEntriesByType")) {
+            return NAVIGATION_TIMING;
         }
         if (script.contains("neterror")) {
             return networkError;

@@ -2,6 +2,7 @@ package com.ibdev.bot.zara.client;
 
 import com.ibdev.bot.zara.config.ZaraProperties;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -20,6 +21,7 @@ import java.time.Duration;
  *
  * @author i.bogatskii
  */
+@Log4j2
 @Component
 @RequiredArgsConstructor
 public class WebDriverFactory {
@@ -28,22 +30,52 @@ public class WebDriverFactory {
     private final ZaraProperties properties;
 
     public WebDriver create() {
-        final var driver = newDriver();
+        final var driver = newDriver(System.nanoTime());
         configureTimeouts(driver);
         return driver;
     }
 
-    private WebDriver newDriver() {
+    /**
+     * The driver logs its session's life on {@code quit()} in one line — how long the session took to
+     * start, how long it was used and how long closing it took — so a slow monitoring tick can be split
+     * into session start, page load ({@link ZaraPageClient}) and session close.
+     */
+    private WebDriver newDriver(final long requested) {
         final var remoteUrl = properties.getDriver().getRemoteUrl();
         if (remoteUrl == null || remoteUrl.isBlank()) {
-            return new ChromeDriver(chromeOptions);
+            return new ChromeDriver(chromeOptions) {
+                private final long ready = System.nanoTime();
+
+                @Override
+                public void quit() {
+                    final var quitting = System.nanoTime();
+                    super.quit();
+                    logSession(requested, this.ready, quitting);
+                }
+            };
         }
 
         try {
-            return new RemoteWebDriver(URI.create(remoteUrl).toURL(), chromeOptions);
+            return new RemoteWebDriver(URI.create(remoteUrl).toURL(), chromeOptions) {
+                private final long ready = System.nanoTime();
+
+                @Override
+                public void quit() {
+                    final var quitting = System.nanoTime();
+                    super.quit();
+                    logSession(requested, this.ready, quitting);
+                }
+            };
         } catch (final MalformedURLException e) {
             throw new IllegalStateException("Invalid zara.driver.remote-url: " + remoteUrl, e);
         }
+    }
+
+    private static void logSession(final long requested, final long ready, final long quitting) {
+        log.info("Selenium session: started in {} ms, used {} ms, closed in {} ms.",
+                Duration.ofNanos(ready - requested).toMillis(),
+                Duration.ofNanos(quitting - ready).toMillis(),
+                Duration.ofNanos(System.nanoTime() - quitting).toMillis());
     }
 
     /**

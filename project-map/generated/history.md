@@ -4,6 +4,16 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## c2c5f56 2026-12-21 Log digest folds repeated WARN/ERROR lines into one block with count, time span and up to three variants
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/main/java/com/ibdev/bot/zara/notify/DailyLogDigestReporter.java
+- M src/test/java/com/ibdev/bot/zara/notify/DailyLogDigestReporterTest.java
+
 ## 9351696 2026-12-21 Selenium path: re-click a dropped add-to-cart click; treat Chrome's network error page as a load failure, not a selector breakage
 
 - M CHANGELOG.md
