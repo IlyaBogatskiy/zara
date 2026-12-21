@@ -4,16 +4,16 @@
 
 Hermetic run: excludes ZaraBotApplicationTests (Docker) and ZaraApiClientTest (network).
 
-Tests: 269 run, 0 failed, 0 skipped.
+Tests: 275 run, 0 failed, 0 skipped.
 
 ## Totals
 
 | Counter | Covered | Total | % |
 |---|---|---|---|
-| INSTRUCTION | 10905 | 12998 | 83.9 |
-| BRANCH | 935 | 1314 | 71.2 |
-| LINE | 2179 | 2686 | 81.1 |
-| METHOD | 362 | 414 | 87.4 |
+| INSTRUCTION | 11116 | 13204 | 84.2 |
+| BRANCH | 946 | 1326 | 71.3 |
+| LINE | 2214 | 2721 | 81.4 |
+| METHOD | 369 | 421 | 87.6 |
 
 ## By package
 
@@ -25,14 +25,14 @@ Tests: 269 run, 0 failed, 0 skipped.
 | cache | 34.8 | n/a | 23 |
 | client | 72.4 | 54.4 | 381 |
 | config | 98.8 | 100.0 | 81 |
-| notify | 90.5 | 78.2 | 328 |
+| notify | 91.5 | 80.1 | 363 |
 | scheduler | 88.9 | 85.8 | 458 |
 | service.page | 48.4 | 50.0 | 93 |
 | service.subscription | 88.6 | 67.3 | 220 |
 | storage | 17.9 | 25.0 | 28 |
 | storage.model | 100.0 | 100.0 | 29 |
 | telegram | 75.9 | 64.8 | 532 |
-| util | 82.1 | 65.4 | 28 |
+| util | 82.1 | 61.5 | 28 |
 
 ## Least covered classes
 

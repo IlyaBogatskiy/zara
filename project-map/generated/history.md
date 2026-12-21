@@ -4,6 +4,21 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 9351696 2026-12-21 Selenium path: re-click a dropped add-to-cart click; treat Chrome's network error page as a load failure, not a selector breakage
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- A src/main/java/com/ibdev/bot/zara/client/ZaraPageLoadException.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/SelectorCanary.java
+- M src/test/java/com/ibdev/bot/zara/client/FakeZaraPage.java
+- A src/test/java/com/ibdev/bot/zara/client/ZaraPageClientDomTest.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/SelectorCanaryTest.java
+
 ## 64ecee9 2026-12-20 Canary falls back to the page's embedded data while the API is blocked; document the Akamai cookie requirement
 
 - M CHANGELOG.md
