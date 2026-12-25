@@ -23,7 +23,7 @@ group scanProducts: pool of scan-threads, one scanProduct per product (inline fo
   monitor -> page : checkProductSizesAvailability(link)
   alt api.enabled and shouldTryApi() (breaker closed or half-open probe)
     page -> health : shouldTryApi()
-    page -> api : checkSizesAvailability(link) (cache-bust param, 1 retry on transient errors)
+    page -> api : checkSizesAvailability(link) (link's color v1, cache-bust param, 1 retry on transient errors)
     alt sizes returned
       page -> health : recordApiOutcome(SERVED)
     else empty / error / blocked (403 or Akamai challenge page: ZaraBlockedException, no retry)

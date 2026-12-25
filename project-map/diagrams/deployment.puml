@@ -4,7 +4,7 @@ skinparam shadowing false
 
 actor "Operator (this host)" as operator
 cloud "Telegram Bot API" as tg
-cloud "Zara product page JSON\n(?ajax=true, Akamai-fronted)" as zapi
+cloud "Zara product page JSON\n(?v1=<color>&ajax=true, Akamai-fronted)" as zapi
 cloud "zara.com" as zweb
 
 node "Docker host" {
@@ -28,6 +28,12 @@ bot --> tg : long polling: user bot (ZARA_REGULAR_BOT_TOKEN),\nadmin bot (ZARA_A
 operator --> tg : admin bot chat (ZARA_ADMIN_CHAT_ID only)
 bot --> zapi : HTTPS GET
 selenium --> zweb : Chrome, headless by default\n(ZARA_DRIVER_HEADLESS=false: headful on Xvfb)
+
+note bottom of selenium
+  Docker Desktop on Windows sends container traffic
+  through the Windows system proxy when one is set
+  (a VPN client): if it fails, bot and selenium lose Zara
+end note
 
 note right of bot
   depends_on postgres and selenium: service_healthy

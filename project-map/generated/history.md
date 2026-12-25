@@ -4,6 +4,17 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 0fe16eb 2026-12-25 JSON path asks Zara for the linked color (v1)
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraApiClient.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientBlockTest.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraApiClientProductPageTest.java
+
 ## 5658c45 2026-12-25 Admin alerts name the real cause of a failure: lost connection, Akamai refusal or broken selectors
 
 - M CHANGELOG.md

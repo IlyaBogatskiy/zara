@@ -8,7 +8,7 @@ actor "Telegram user" as user
 actor "Operator" as operator
 cloud "Telegram Bot API\n(user bot)" as tg
 cloud "Telegram Bot API\n(admin bot)" as tgAdmin
-cloud "Zara product page JSON\n(?ajax=true, Akamai-fronted)" as zapi
+cloud "Zara product page JSON\n(?v1=<color>&ajax=true, Akamai-fronted)" as zapi
 cloud "zara.com product page" as zweb
 node "Selenium Grid / local Chrome" as selenium
 database "PostgreSQL" as pg
@@ -94,13 +94,14 @@ adminStatus --> apiHealth : fallback rate, breaker
 
 cardCache --> pageService : scrape on miss
 pageService --> apiClient : API first
-pageService --> apiHealth : record outcome, shouldTryApi()
+pageService --> apiHealth : record ApiOutcome, shouldTryApi()
 pageService --> driverFactory : Selenium fallback driver
 pageService --> pageClient : parse product DOM
+pageService ---> adminNotifier : browser refused by Akamai,\nor selectors broken
 apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers\n403 / challenge page = ZaraBlockedException\n410 Gone = taken off sale ({"*": false})
 driverFactory --> selenium : create driver
 pageClient --> selenium : drive page
-selenium --> zweb : load page
+selenium --> zweb : load page\ntimeout / net::ERR_* = ZaraPageLoadException\nAkamai "Access Denied" page = ZaraBlockedException
 apiClient --> jsonParser : parse page JSON product
 pageClient --> jsonParser : parse embedded viewPayload.product (first)
 pageClient --> dumper : unrecognized DOM (CSS fallback)
@@ -114,7 +115,7 @@ canary --> subscriptions : pick a monitored product
 canary --> apiClient : reference snapshot (when the API answers)
 canary --> driverFactory : Selenium driver
 canary --> pageClient : checkSizesAvailabilityViaDom (CSS selectors only)\nthen embeddedSnapshot as the reference while the API is blocked
-canary --> adminNotifier : selector disagreement
+canary --> adminNotifier : selector disagreement\n(a page not loaded or refused skips the run)
 apiHealth --> adminNotifier : Zara unreachable / API degraded
 
 subscriptions --> productRepo : write-through

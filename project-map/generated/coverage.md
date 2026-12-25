@@ -11,7 +11,7 @@ Tests: 311 run, 0 failed, 0 skipped.
 | Counter | Covered | Total | % |
 |---|---|---|---|
 | INSTRUCTION | 11687 | 13740 | 85.1 |
-| BRANCH | 988 | 1356 | 72.9 |
+| BRANCH | 989 | 1356 | 72.9 |
 | LINE | 2334 | 2835 | 82.3 |
 | METHOD | 379 | 431 | 87.9 |
 
@@ -32,7 +32,7 @@ Tests: 311 run, 0 failed, 0 skipped.
 | storage | 17.9 | 25.0 | 28 |
 | storage.model | 100.0 | 100.0 | 29 |
 | telegram | 75.9 | 64.8 | 532 |
-| util | 82.1 | 61.5 | 28 |
+| util | 82.1 | 65.4 | 28 |
 
 ## Least covered classes
 

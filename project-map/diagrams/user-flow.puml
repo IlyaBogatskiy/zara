@@ -18,7 +18,7 @@ listener -> tg : "⏳ Получаю информацию о товаре..."
 listener -> executor : presentProductCard(chatId, link)
 executor -> cache : getOrLoad(productKey, link)
 alt cache miss (concurrent loads of one key coalesce)
-  cache -> page : loadProductCard(link) (API first, Selenium fallback)
+  cache -> page : loadProductCard(link)\n(API with the link's color first, Selenium fallback)
 end
 cache --> executor : ProductCard (full size lineup + price)
 executor -> sessions : lastCard, clear selection
