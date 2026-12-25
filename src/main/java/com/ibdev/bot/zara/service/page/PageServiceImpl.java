@@ -3,6 +3,7 @@ package com.ibdev.bot.zara.service.page;
 import com.ibdev.bot.zara.client.ZaraApiClient;
 import com.ibdev.bot.zara.client.ZaraPageClient;
 import com.ibdev.bot.zara.config.ZaraProperties;
+import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.client.ZaraParsingException;
 import com.ibdev.bot.zara.client.WebDriverFactory;
 import com.ibdev.bot.zara.client.ProductCard;
@@ -35,14 +36,15 @@ public class PageServiceImpl implements PageService {
             try {
                 final var viaApi = this.zaraApiClient.loadProductCard(link);
                 if (viaApi != null) {
-                    this.apiHealthTracker.recordApiOutcome(true);
+                    this.apiHealthTracker.recordApiOutcome(ApiOutcome.SERVED);
                     return viaApi;
                 }
+                this.apiHealthTracker.recordApiOutcome(ApiOutcome.NO_DATA);
                 log.info("Zara API gave no card for {}, falling back to Selenium.", link);
             } catch (final Exception e) {
+                this.apiHealthTracker.recordApiOutcome(ApiOutcome.ofFailure(e));
                 log.warn("Zara API card load failed for {} ({}), falling back to Selenium.", link, e.getMessage());
             }
-            this.apiHealthTracker.recordApiOutcome(false);
         }
 
         final var driver = webDriverFactory.create();
@@ -51,6 +53,9 @@ public class PageServiceImpl implements PageService {
         try {
             final var client = new ZaraPageClient(driver, wait, this.properties.getSelectors());
             return client.loadProductCard(link);
+        } catch (final ZaraBlockedException e) {
+            alertBrowserBlocked(link, e);
+            throw e;
         } catch (final ZaraParsingException e) {
             this.adminNotifier.alert("selenium-parsing",
                     "Selenium-парсинг карточки сломан: " + e.getMessage() + "\nСсылка: " + link);
@@ -66,14 +71,15 @@ public class PageServiceImpl implements PageService {
             try {
                 final var viaApi = this.zaraApiClient.checkSizesAvailability(link);
                 if (viaApi != null && viaApi.sizes() != null && !viaApi.sizes().isEmpty()) {
-                    this.apiHealthTracker.recordApiOutcome(true);
+                    this.apiHealthTracker.recordApiOutcome(ApiOutcome.SERVED);
                     return viaApi;
                 }
+                this.apiHealthTracker.recordApiOutcome(ApiOutcome.NO_DATA);
                 log.info("Zara API gave no data for {}, falling back to Selenium.", link);
             } catch (final Exception e) {
+                this.apiHealthTracker.recordApiOutcome(ApiOutcome.ofFailure(e));
                 log.warn("Zara API check failed for {} ({}), falling back to Selenium.", link, e.getMessage());
             }
-            this.apiHealthTracker.recordApiOutcome(false);
         }
 
         return checkViaSelenium(link);
@@ -87,6 +93,9 @@ public class PageServiceImpl implements PageService {
         try {
             final var client = new ZaraPageClient(driver, wait, this.properties.getSelectors());
             return client.checkSizesAvailability(link);
+        } catch (final ZaraBlockedException e) {
+            alertBrowserBlocked(link, e);
+            throw e;
         } catch (final ZaraParsingException e) {
             this.adminNotifier.alert("selenium-parsing",
                     "Selenium-проверка наличия сломана: " + e.getMessage() + "\nСсылка: " + link);
@@ -94,5 +103,15 @@ public class PageServiceImpl implements PageService {
         } finally {
             driver.quit();
         }
+    }
+
+    /**
+     * The browser is the last resort, so a refusal there means the product was not checked at all.
+     */
+    private void alertBrowserBlocked(final String link, final ZaraBlockedException e) {
+        this.adminNotifier.alert("zara-blocked",
+                "⛔ Akamai не пустил браузер на страницу Zara, товар не проверен: " + e.getMessage()
+                        + "\nСелекторы ни при чём. Возможно, дело в IP-адресе, с которого выходит бот (VPN/прокси)."
+                        + "\nСсылка: " + link);
     }
 }

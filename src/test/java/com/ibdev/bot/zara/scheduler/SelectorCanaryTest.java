@@ -9,6 +9,7 @@ import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.AdminNotifier;
 import com.ibdev.bot.zara.service.subscription.SubscriptionService;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
@@ -109,7 +110,23 @@ class SelectorCanaryTest {
      */
     @Test
     void browserNetworkErrorIsNotReportedAsBrokenSelectors() {
-        final var driver = FakeZaraPage.chromeErrorPage("ERR_CERT_VERIFIER_CHANGED");
+        runCanaryInBrowser(FakeZaraPage.chromeErrorPage("ERR_CERT_VERIFIER_CHANGED"));
+
+        verify(admin, never()).alert(anyString(), anyString());
+    }
+
+    /**
+     * Akamai's "Access Denied" page says nothing about the selectors either (the false alarm of
+     * 2026-12-24 11:56 UTC). The monitoring path reports the block itself.
+     */
+    @Test
+    void browserRefusedByAkamaiIsNotReportedAsBrokenSelectors() {
+        runCanaryInBrowser(FakeZaraPage.accessDeniedPage());
+
+        verify(admin, never()).alert(anyString(), anyString());
+    }
+
+    private void runCanaryInBrowser(final WebDriver driver) {
         when(subscriptions.activeProductKeys()).thenReturn(Set.of("04938325"));
         when(subscriptions.getProductRef("04938325")).thenReturn(new SubscriptionService.ProductRef(LINK, "polo"));
         when(api.checkSizesAvailability(LINK)).thenThrow(new ZaraBlockedException("Zara API blocked: HTTP 403"));
@@ -117,8 +134,6 @@ class SelectorCanaryTest {
         when(drivers.createWait(driver)).thenReturn(new WebDriverWait(driver, Duration.ofMillis(200)));
 
         new SelectorCanary(subscriptions, api, drivers, admin, properties).checkSelectors();
-
-        verify(admin, never()).alert(anyString(), anyString());
     }
 
     private static Map<String, Boolean> sizes(final Object... pairs) {

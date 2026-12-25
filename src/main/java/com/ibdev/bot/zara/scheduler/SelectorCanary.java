@@ -2,6 +2,7 @@ package com.ibdev.bot.zara.scheduler;
 
 import com.ibdev.bot.zara.client.PageDumper;
 import com.ibdev.bot.zara.client.ZaraApiClient;
+import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.client.ZaraPageClient;
 import com.ibdev.bot.zara.client.ZaraPageLoadException;
 import com.ibdev.bot.zara.config.ZaraProperties;
@@ -72,8 +73,8 @@ public class SelectorCanary {
             final Map<String, Boolean> viaSelenium;
             try {
                 viaSelenium = pageClient.checkSizesAvailabilityViaDom(ref.link()).sizes();
-            } catch (final ZaraPageLoadException e) {
-                log.warn("Canary: the browser could not load the page, selectors not checked this run: {}",
+            } catch (final ZaraPageLoadException | ZaraBlockedException e) {
+                log.warn("Canary: the browser did not get the product page, selectors not checked this run: {}",
                         e.getMessage());
                 return;
             } catch (final Exception e) {

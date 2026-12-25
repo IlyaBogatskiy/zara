@@ -7,6 +7,7 @@ import com.ibdev.bot.zara.config.ZaraProperties;
 import org.junit.jupiter.api.Test;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.slf4j.LoggerFactory;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -93,6 +94,52 @@ class ZaraPageClientDomTest {
                 .hasCauseInstanceOf(TimeoutException.class);
         assertThatThrownBy(() -> client.checkSizesAvailabilityViaDom(LINK)).isInstanceOf(ZaraPageLoadException.class);
         assertThatThrownBy(() -> client.loadProductCard(LINK)).isInstanceOf(ZaraPageLoadException.class);
+    }
+
+    /**
+     * Chromedriver throws from {@code get} for most network failures instead of showing Chrome's error
+     * page (248 times ERR_NAME_NOT_RESOLVED on 2026-12-24/25). It is the same load failure; the message
+     * keeps only the code, without Selenium's session details, so repeats fold in the log digest.
+     */
+    @Test
+    void networkErrorThrownByTheDriverIsALoadFailure() {
+        final var client = client(FakeZaraPage.failingToLoad(new WebDriverException(
+                "unknown error: net::ERR_NAME_NOT_RESOLVED\n  (Session info: chrome=159.0.8154.58)")),
+                Duration.ofMillis(300));
+
+        assertThatThrownBy(() -> client.checkSizesAvailability(LINK))
+                .isInstanceOf(ZaraPageLoadException.class)
+                .hasMessage("Browser could not load " + LINK + ": ERR_NAME_NOT_RESOLVED");
+        assertThatThrownBy(() -> client.checkSizesAvailabilityViaDom(LINK)).isInstanceOf(ZaraPageLoadException.class);
+        assertThatThrownBy(() -> client.loadProductCard(LINK)).isInstanceOf(ZaraPageLoadException.class);
+    }
+
+    /**
+     * A driver failure that is not about the network (a dead session) must not pass for one.
+     */
+    @Test
+    void otherDriverFailuresAreNotLoadFailures() {
+        final var client = client(FakeZaraPage.failingToLoad(new WebDriverException("invalid session id")),
+                Duration.ofMillis(300));
+
+        assertThatThrownBy(() -> client.checkSizesAvailability(LINK))
+                .isInstanceOf(WebDriverException.class)
+                .hasMessageContaining("invalid session id");
+    }
+
+    /**
+     * Akamai's "Access Denied" page in the browser is a block, not outdated selectors: every "selectors
+     * may be outdated" dump of 2026-12-24 was this page.
+     */
+    @Test
+    void accessDeniedPageIsABlockNotASelectorFailure() {
+        final var client = client(FakeZaraPage.accessDeniedPage(), Duration.ofMillis(300));
+
+        assertThatThrownBy(() -> client.checkSizesAvailability(LINK))
+                .isInstanceOf(ZaraBlockedException.class)
+                .hasMessageContaining("Access Denied");
+        assertThatThrownBy(() -> client.checkSizesAvailabilityViaDom(LINK)).isInstanceOf(ZaraBlockedException.class);
+        assertThatThrownBy(() -> client.loadProductCard(LINK)).isInstanceOf(ZaraBlockedException.class);
     }
 
     /**

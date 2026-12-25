@@ -115,7 +115,7 @@ canary --> apiClient : reference snapshot (when the API answers)
 canary --> driverFactory : Selenium driver
 canary --> pageClient : checkSizesAvailabilityViaDom (CSS selectors only)\nthen embeddedSnapshot as the reference while the API is blocked
 canary --> adminNotifier : selector disagreement
-apiHealth --> adminNotifier : API degraded
+apiHealth --> adminNotifier : Zara unreachable / API degraded
 
 subscriptions --> productRepo : write-through
 subscriptions --> subscriptionRepo : write-through

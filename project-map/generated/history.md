@@ -4,6 +4,12 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 2e96720 2026-12-22 Add a manual GitHub Actions probe of Zara's product page JSON from a datacenter IP
+
+- A .github/workflows/zara-datacenter-probe.yml
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 6622d4c 2026-12-22 Release 2.1.0: ignore research folders, refresh the Akamai notes in README and CHANGELOG
 
 - M .gitignore

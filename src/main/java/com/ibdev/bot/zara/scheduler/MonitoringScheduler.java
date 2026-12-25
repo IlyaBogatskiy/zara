@@ -2,6 +2,8 @@ package com.ibdev.bot.zara.scheduler;
 
 import com.ibdev.bot.zara.client.PriceInfo;
 import com.ibdev.bot.zara.client.ProductSnapshot;
+import com.ibdev.bot.zara.client.ZaraBlockedException;
+import com.ibdev.bot.zara.client.ZaraPageLoadException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.AdminNotifier;
 import com.ibdev.bot.zara.notify.NotifyEvent;
@@ -164,8 +166,9 @@ public class MonitoringScheduler {
         final var startedAt = System.currentTimeMillis();
         alertOnMonitoringGap(startedAt);
         final var burstBudget = new AtomicInteger(this.properties.getMonitor().getBurstConfirmMaxPerTick());
+        final var loadFailures = new AtomicInteger();
 
-        final var perProduct = scanProducts(productKeys, burstBudget);
+        final var perProduct = scanProducts(productKeys, burstBudget, loadFailures);
         final var reports = new LinkedHashMap<Long, List<NotifyEvent>>();
         for (final var productKey : productKeys) {
             final var local = perProduct.get(productKey);
@@ -188,7 +191,7 @@ public class MonitoringScheduler {
         final var durationMs = finishedAt - startedAt;
         log.info("Monitoring tick finished: {} product(s), {} chat report(s) in {} ms.",
                 productKeys.size(), reports.size(), durationMs);
-        alertOnSlowTick(durationMs);
+        alertOnSlowTick(durationMs, loadFailures.get(), productKeys.size());
         this.lastTickDurationMs = durationMs;
         this.lastTickCompletedAt = finishedAt;
     }
@@ -226,13 +229,13 @@ public class MonitoringScheduler {
      * inline without a pool.
      */
     private Map<String, Map<Long, List<NotifyEvent>>> scanProducts(
-            final Set<String> productKeys, final AtomicInteger burstBudget) {
+            final Set<String> productKeys, final AtomicInteger burstBudget, final AtomicInteger loadFailures) {
         final var threads = Math.max(1, this.properties.getMonitor().getScanThreads());
         final var result = new HashMap<String, Map<Long, List<NotifyEvent>>>();
 
         if (threads == 1 || productKeys.size() == 1) {
             for (final var productKey : productKeys) {
-                result.put(productKey, scanProduct(productKey, burstBudget));
+                result.put(productKey, scanProduct(productKey, burstBudget, loadFailures));
             }
             return result;
         }
@@ -241,7 +244,7 @@ public class MonitoringScheduler {
         try {
             final var futures = new LinkedHashMap<String, Future<Map<Long, List<NotifyEvent>>>>();
             for (final var productKey : productKeys) {
-                futures.put(productKey, pool.submit(() -> scanProduct(productKey, burstBudget)));
+                futures.put(productKey, pool.submit(() -> scanProduct(productKey, burstBudget, loadFailures)));
             }
             for (final var entry : futures.entrySet()) {
                 try {
@@ -259,12 +262,22 @@ public class MonitoringScheduler {
 
     /**
      * One product's scan into a fresh local report map. Exceptions are contained here so a single
-     * failing product never breaks the tick — or the other parallel scans.
+     * failing product never breaks the tick — or the other parallel scans. A page that did not load or
+     * was refused by Akamai is logged without a stack trace: the message says it all, and the trace
+     * carries a new Selenium session id every time, which keeps the log digest from folding repeats
+     * (5.9 MB on 2026-12-25). Pages that did not load are counted in {@code loadFailures} for
+     * {@link #alertOnSlowTick}.
      */
-    private Map<Long, List<NotifyEvent>> scanProduct(final String productKey, final AtomicInteger burstBudget) {
+    private Map<Long, List<NotifyEvent>> scanProduct(
+            final String productKey, final AtomicInteger burstBudget, final AtomicInteger loadFailures) {
         final var local = new LinkedHashMap<Long, List<NotifyEvent>>();
         try {
             monitorProduct(productKey, local, burstBudget);
+        } catch (final ZaraPageLoadException e) {
+            loadFailures.incrementAndGet();
+            log.error("Monitoring failed for productKey {}: {}", productKey, e.getMessage());
+        } catch (final ZaraBlockedException e) {
+            log.error("Monitoring failed for productKey {}: {}", productKey, e.getMessage());
         } catch (final Exception e) {
             log.error("Monitoring failed for productKey {}: {}", productKey, e.getMessage(), e);
         }
@@ -307,11 +320,21 @@ public class MonitoringScheduler {
     /**
      * Alerts (throttled) when a tick ran longer than {@code slow-tick-alert-ms} — almost always a
      * synchronous Selenium fallback blocking the single-threaded scheduler, which stalls monitoring
-     * of every product for the duration.
+     * of every product for the duration. When pages did not load at all, the browser spent that time
+     * waiting for them, so the alert points at the connection instead.
      */
-    private void alertOnSlowTick(final long durationMs) {
+    private void alertOnSlowTick(final long durationMs, final int loadFailures, final int products) {
         final var threshold = this.properties.getMonitor().getSlowTickAlertMs();
         if (threshold <= 0 || durationMs <= threshold) {
+            return;
+        }
+        if (loadFailures > 0) {
+            log.warn("MON slow tick: {} ms (threshold {} ms) — the browser could not load {} of {} product page(s).",
+                    durationMs, threshold, loadFailures, products);
+            this.adminNotifier.alert("slow-tick", String.format(
+                    "🐢 Тик мониторинга занял %d с: страницы Zara не загрузились (товаров: %d из %d), они не проверены. "
+                            + "Похоже на сеть — проверьте интернет и VPN/прокси на машине с ботом.",
+                    Math.round(durationMs / 1000.0), loadFailures, products));
             return;
         }
         log.warn("MON slow tick: {} ms (threshold {} ms) — the scheduler was blocked, likely a Selenium fallback.",

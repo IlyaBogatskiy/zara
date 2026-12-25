@@ -8,13 +8,19 @@ import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.AdminNotifier;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.springframework.web.client.ResourceAccessException;
 
+import java.net.http.HttpConnectTimeoutException;
 import java.time.Duration;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.contains;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -45,7 +51,10 @@ class PageServiceImplFallbackTest {
      * The Selenium scrape: a scripted product page whose DOM has M in stock and L out.
      */
     private void seleniumPageAvailable() {
-        final var driver = FakeZaraPage.driver(this.properties.getSelectors(), null);
+        browserShows(FakeZaraPage.driver(this.properties.getSelectors(), null));
+    }
+
+    private void browserShows(final WebDriver driver) {
         when(this.drivers.create()).thenReturn(driver);
         when(this.drivers.createWait(driver)).thenReturn(new WebDriverWait(driver, Duration.ofMillis(200)));
     }
@@ -119,5 +128,40 @@ class PageServiceImplFallbackTest {
         verify(this.api, times(3)).checkSizesAvailability(anyString());
         verify(this.drivers, never()).create();
         assertThat(this.health.shouldTryApi()).isTrue();
+    }
+
+    /**
+     * Connect timeouts on the JSON path reach the operator as a lost connection, not as Akamai.
+     */
+    @Test
+    void connectTimeoutsAreReportedAsALostConnection() {
+        this.properties.getApi().setDegradedWindow(2);
+        when(this.api.checkSizesAvailability(anyString())).thenThrow(new ResourceAccessException(
+                "I/O error on GET request", new HttpConnectTimeoutException("HTTP connect timed out")));
+        seleniumPageAvailable();
+
+        this.service.checkProductSizesAvailability(LINK);
+        this.service.checkProductSizesAvailability(LINK);
+
+        verify(this.admin).alert(eq("zara-unreachable"), contains("Нет связи с Zara"));
+        verify(this.admin, never()).alert(eq("api-degraded"), anyString());
+    }
+
+    /**
+     * Akamai refusing the browser too leaves the product unchecked: the operator hears about a block,
+     * not about outdated selectors — on a check and on a card load alike.
+     */
+    @Test
+    void browserRefusedByAkamaiIsReportedAsABlock() {
+        when(this.api.checkSizesAvailability(anyString())).thenThrow(new ZaraBlockedException("HTTP 403"));
+        when(this.api.loadProductCard(anyString())).thenThrow(new ZaraBlockedException("HTTP 403"));
+        browserShows(FakeZaraPage.accessDeniedPage());
+
+        assertThatThrownBy(() -> this.service.checkProductSizesAvailability(LINK))
+                .isInstanceOf(ZaraBlockedException.class);
+        assertThatThrownBy(() -> this.service.loadProductCard(LINK)).isInstanceOf(ZaraBlockedException.class);
+
+        verify(this.admin, times(2)).alert(eq("zara-blocked"), contains("Access Denied"));
+        verify(this.admin, never()).alert(eq("selenium-parsing"), anyString());
     }
 }

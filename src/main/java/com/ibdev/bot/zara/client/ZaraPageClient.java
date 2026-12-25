@@ -59,6 +59,18 @@ public class ZaraPageClient {
             + " return (c && c.textContent.trim()) || 'neterror';";
 
     /**
+     * The code of a network failure in chromedriver's message, "unknown error: net::ERR_NAME_NOT_RESOLVED".
+     */
+    private static final java.util.regex.Pattern NETWORK_ERROR = java.util.regex.Pattern.compile("net::(ERR_[A-Z0-9_]+)");
+
+    /**
+     * Whether the document is Akamai's refusal page: the title "Access Denied" plus a reference link to
+     * errors.edgesuite.net (all ten page dumps of 2026-12-24).
+     */
+    private static final String ACCESS_DENIED_SCRIPT = "return document.title === 'Access Denied'"
+            + " && document.documentElement.innerHTML.indexOf('errors.edgesuite.net') >= 0;";
+
+    /**
      * The loaded document's Navigation Timing as [response start, DOM ready, load end, resource count],
      * whole ms from navigation start; null when the browser has no navigation entry.
      */
@@ -388,10 +400,12 @@ public class ZaraPageClient {
 
     /**
      * Opens the link and fails with {@link ZaraPageLoadException} when the page did not load: the
-     * page-load cap was hit ("Timed out receiving message from renderer", 2026-12-21) or the browser shows
-     * its own network error page ({@code <body class="neterror">}, e.g. {@code ERR_CERT_VERIFIER_CHANGED}).
-     * Otherwise the missing Zara markup would read as outdated selectors and alert the operator. Every
-     * load is logged with its stages (see {@link #logLoaded}).
+     * page-load cap was hit ("Timed out receiving message from renderer", 2026-12-21), the driver reported
+     * a network error ({@code net::ERR_NAME_NOT_RESOLVED}) or the browser shows its own network error page
+     * ({@code <body class="neterror">}, e.g. {@code ERR_CERT_VERIFIER_CHANGED}); with
+     * {@link ZaraBlockedException} when Akamai served its "Access Denied" page instead. Otherwise the
+     * missing Zara markup would read as outdated selectors and alert the operator. Every load is logged
+     * with its stages (see {@link #logLoaded}).
      */
     private void open(final String link) {
         final var started = System.nanoTime();
@@ -402,12 +416,23 @@ public class ZaraPageClient {
             log.warn("Page load timed out after {} ms: {}", elapsed, link);
             throw new ZaraPageLoadException("Browser could not load " + link + ": page load timed out after "
                     + elapsed + " ms", e);
+        } catch (final WebDriverException e) {
+            final var networkError = NETWORK_ERROR.matcher(Objects.requireNonNullElse(e.getMessage(), ""));
+            if (!networkError.find()) {
+                throw e;
+            }
+            log.warn("Page load failed with {}: {}", networkError.group(1), link);
+            throw new ZaraPageLoadException("Browser could not load " + link + ": " + networkError.group(1), e);
         }
         final var elapsed = Duration.ofNanos(System.nanoTime() - started).toMillis();
         final var error = ((JavascriptExecutor) this.webDriver).executeScript(NETWORK_ERROR_SCRIPT);
         if (error instanceof String code) {
             log.warn("Page load failed after {} ms with {}: {}", elapsed, code, link);
             throw new ZaraPageLoadException("Browser could not load " + link + ": " + code);
+        }
+        if (Boolean.TRUE.equals(((JavascriptExecutor) this.webDriver).executeScript(ACCESS_DENIED_SCRIPT))) {
+            log.warn("Akamai refused the browser (Access Denied page) after {} ms: {}", elapsed, link);
+            throw new ZaraBlockedException("Akamai answered the browser with its Access Denied page");
         }
         logLoaded(link, elapsed);
         if (elapsed >= this.slowLoad.toMillis()) {

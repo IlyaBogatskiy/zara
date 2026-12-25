@@ -36,7 +36,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `SizeInfo`
 - `WebDriverFactory`: Creates WebDriver instances: a local ChromeDriver by default, or a RemoteWebDriver when zara.driver.remote-url points to a Selenium Grid / standalone-chrome container (the Docker Compose setup).
 - `ZaraApiClient`: The fast JSON path: the product page's own JSON, <product page>?ajax=true — the request zara.com's front end makes on in-site navigation, answered with the same product object the page embeds as viewPayload.product.
-- `ZaraBlockedException`: Zara's edge (Akamai) refused the request: an HTTP 403, or an HTTP 200 that carries a bot-challenge page instead of the JSON.
+- `ZaraBlockedException`: Zara's edge (Akamai) refused the request.
 - `ZaraPageClient`
 - `ZaraPageLoadException`: The browser could not load the product page at all and shows its own network error page (for example ERR_CERT_VERIFIER_CHANGED).
 - `ZaraParsingException`: The Zara page loaded but its structure was not recognized — almost certainly the CSS selectors or the markup changed.
@@ -68,6 +68,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### service.page
 
 - `ApiHealthTracker`: Tracks how often the fast JSON API path serves a request versus falls back to Selenium, over a sliding window of recent attempts.
+- `ApiOutcome`: How one attempt at Zara's JSON path ended.
 - `PageService`
 - `PageServiceImpl`: Every method: the lightweight JSON API first (~0.5 s), on any problem — fallback to Selenium (~10–30 s).
 
@@ -175,6 +176,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 ### service.page
 
 - `ApiHealthTrackerTest`
+- `ApiOutcomeTest`: Which failure of the JSON path means what: no answer, a refusal by Akamai, or an answer without data.
 - `PageServiceImplFallbackTest`: Whatever goes wrong with the fast JSON path (the product page's ?ajax=true), monitoring keeps running on the Selenium scrape: a block, an error or an empty answer falls back to it, and after repeated failures the circuit breaker stops trying the JSON path for a while.
 
 ### service.subscription

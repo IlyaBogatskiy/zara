@@ -2,6 +2,7 @@ package com.ibdev.bot.zara.scheduler;
 
 import com.ibdev.bot.zara.client.PriceInfo;
 import com.ibdev.bot.zara.client.ProductSnapshot;
+import com.ibdev.bot.zara.client.ZaraPageLoadException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.ActivityStats;
 import com.ibdev.bot.zara.notify.AdminNotifier;
@@ -1015,6 +1016,59 @@ class MonitoringSchedulerTest {
         scheduler.monitor();
 
         verify(adminNotifier).alert(eq("slow-tick"), any());
+    }
+
+    /**
+     * A tick stretched by pages that never loaded is a connection problem (VPN outage, 2026-12-24/25):
+     * the alert says so and counts the products, instead of blaming the Selenium fallback.
+     */
+    @Test
+    void slowTickCausedByPagesThatDidNotLoadPointsAtTheConnection() {
+        scheduler = watchdogScheduler(600_000, 50);
+        stubPageThatDoesNotLoad(120);
+
+        scheduler.monitor();
+
+        final var text = ArgumentCaptor.forClass(String.class);
+        verify(adminNotifier).alert(eq("slow-tick"), text.capture());
+        assertThat(text.getValue()).contains("1 из 1", "VPN").doesNotContain("Selenium-fallback");
+    }
+
+    /**
+     * A page that did not load is an expected failure whose message says it all. A stack trace holding a
+     * new Selenium session id on every tick kept the log digest from folding repeats: 5.9 MB on 2026-12-25.
+     */
+    @Test
+    void aPageThatDidNotLoadIsLoggedWithoutAStackTrace() {
+        scheduler = watchdogScheduler(600_000, 600_000);
+        stubPageThatDoesNotLoad(0);
+        final var appender = new ListAppender<ILoggingEvent>();
+        appender.start();
+        final var logger = (Logger) LoggerFactory.getLogger(MonitoringScheduler.class);
+        logger.addAppender(appender);
+        try {
+            scheduler.monitor();
+        } finally {
+            logger.detachAppender(appender);
+        }
+
+        assertThat(appender.list)
+                .filteredOn(event -> event.getLevel() == Level.ERROR)
+                .singleElement()
+                .satisfies(event -> {
+                    assertThat(event.getFormattedMessage()).contains(KEY, "page load timed out");
+                    assertThat(event.getThrowableProxy()).isNull();
+                });
+    }
+
+    private void stubPageThatDoesNotLoad(final long delayMs) {
+        when(subscriptionService.activeProductKeys()).thenReturn(Set.of(KEY));
+        when(subscriptionService.getProductRef(KEY)).thenReturn(REF);
+        when(subscriptionService.getActiveWatches(KEY)).thenReturn(List.of(watch(1L, "S", AWAIT_RESTOCK)));
+        when(pageService.checkProductSizesAvailability(LINK)).thenAnswer(invocation -> {
+            Thread.sleep(delayMs);
+            throw new ZaraPageLoadException("Browser could not load " + LINK + ": page load timed out after 20010 ms");
+        });
     }
 
     @Test

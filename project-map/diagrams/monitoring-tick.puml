@@ -25,10 +25,10 @@ group scanProducts: pool of scan-threads, one scanProduct per product (inline fo
     page -> health : shouldTryApi()
     page -> api : checkSizesAvailability(link) (cache-bust param, 1 retry on transient errors)
     alt sizes returned
-      page -> health : recordApiOutcome(true)
+      page -> health : recordApiOutcome(SERVED)
     else empty / error / blocked (403 or Akamai challenge page: ZaraBlockedException, no retry)
-      page -> health : recordApiOutcome(false) (trips breaker after N in a row)
-      health -> admin : API degraded (fallback rate over threshold)
+      page -> health : recordApiOutcome(UNREACHABLE / BLOCKED / NO_DATA) (trips breaker after N in a row)
+      health -> admin : fallback rate over threshold:\n"zara-unreachable" when most got no answer, else "api-degraded"
       page -> selenium : checkViaSelenium(link)
     end
   else breaker open or API disabled
@@ -39,6 +39,12 @@ group scanProducts: pool of scan-threads, one scanProduct per product (inline fo
     (same JSON as the API, ProductJsonParser);
     CSS selectors only when it is missing / lacks the color
   end note
+  alt page did not load (timeout, net::ERR_*: ZaraPageLoadException)
+    page --> monitor : product skipped this tick, counted for alertOnSlowTick
+  else Akamai "Access Denied" page (ZaraBlockedException)
+    page -> admin : alert "zara-blocked" (throttled)
+    page --> monitor : product skipped this tick
+  end
   page --> monitor : ProductSnapshot {sizes, price, lowStockSizes}
   alt snapshot empty
     monitor -> monitor : skip product (state unchanged, no alerts)
@@ -71,5 +77,5 @@ loop each chat with events
     notifier -> admin : alert "delivery-failed" (throttled)
   end
 end
-monitor -> admin : alertOnSlowTick (duration > slow-tick-alert-ms)
+monitor -> admin : alertOnSlowTick (duration > slow-tick-alert-ms;\nnames the connection when pages did not load)
 @enduml

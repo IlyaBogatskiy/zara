@@ -7,6 +7,7 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 
 import java.nio.charset.StandardCharsets;
@@ -99,14 +100,37 @@ public final class FakeZaraPage {
     }
 
     /**
+     * Akamai's "Access Denied" page served to the browser in place of the product, as in every page dump
+     * of 2026-12-24: it loads fast and fine, but has no Zara markup and no embedded data.
+     */
+    public static WebDriver accessDeniedPage() {
+        return mock(WebDriver.class, withSettings()
+                .extraInterfaces(JavascriptExecutor.class)
+                .defaultAnswer(invocation -> switch (invocation.getMethod().getName()) {
+                    case "executeScript" -> invocation.<String>getArgument(0).contains("edgesuite")
+                            ? Boolean.TRUE : script(invocation, null, null);
+                    case "findElements" -> List.of();
+                    case "findElement" -> throw new NoSuchElementException(invocation.getArgument(0).toString());
+                    default -> RETURNS_DEFAULTS.answer(invocation);
+                }));
+    }
+
+    /**
      * A page whose {@code driver.get} hits the page-load timeout, as on 2026-12-21 when Chrome answered
      * "Timed out receiving message from renderer" after the 20 s cap.
      */
     public static WebDriver timingOutPage() {
+        return failingToLoad(new TimeoutException("timeout: Timed out receiving message from renderer: 17.919"));
+    }
+
+    /**
+     * A page whose {@code driver.get} itself throws the given failure.
+     */
+    public static WebDriver failingToLoad(final WebDriverException failure) {
         return mock(WebDriver.class, withSettings()
                 .extraInterfaces(JavascriptExecutor.class)
                 .defaultAnswer(invocation -> switch (invocation.getMethod().getName()) {
-                    case "get" -> throw new TimeoutException("timeout: Timed out receiving message from renderer: 17.919");
+                    case "get" -> throw failure;
                     case "executeScript" -> script(invocation, null, null);
                     case "findElements" -> List.of();
                     case "findElement" -> throw new NoSuchElementException(invocation.getArgument(0).toString());
