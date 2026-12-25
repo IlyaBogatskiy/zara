@@ -44,6 +44,10 @@ group scanProducts: pool of scan-threads, one scanProduct per product (inline fo
   else Akamai "Access Denied" page (ZaraBlockedException)
     page -> admin : alert "zara-blocked" (throttled)
     page --> monitor : product skipped this tick
+  else store closed before a sale (ZaraStoreClosedException)
+    page -> health : forgetRecentOutcomes()
+    page -> admin : alert "store-closed" with the splash page's text (throttled)
+    page --> monitor : product skipped this tick, known stock unchanged
   end
   page --> monitor : ProductSnapshot {sizes, price, lowStockSizes}
   alt snapshot empty

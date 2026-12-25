@@ -3,6 +3,7 @@ package com.ibdev.bot.zara.scheduler;
 import com.ibdev.bot.zara.client.PriceInfo;
 import com.ibdev.bot.zara.client.ProductSnapshot;
 import com.ibdev.bot.zara.client.ZaraPageLoadException;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.ActivityStats;
 import com.ibdev.bot.zara.notify.AdminNotifier;
@@ -1040,8 +1041,30 @@ class MonitoringSchedulerTest {
      */
     @Test
     void aPageThatDidNotLoadIsLoggedWithoutAStackTrace() {
-        scheduler = watchdogScheduler(600_000, 600_000);
         stubPageThatDoesNotLoad(0);
+
+        assertThatFailureIsLoggedWithoutAStackTrace("page load timed out");
+    }
+
+    /**
+     * A closed store says nothing about the stock: the known state stays, no chat hears of a sell-out,
+     * and the log gets one foldable line.
+     */
+    @Test
+    void aClosedStoreLeavesTheKnownStockAlone() {
+        when(subscriptionService.activeProductKeys()).thenReturn(Set.of(KEY));
+        when(subscriptionService.getProductRef(KEY)).thenReturn(REF);
+        when(subscriptionService.getActiveWatches(KEY)).thenReturn(List.of(watch(1L, "S", WATCH_IN_STOCK)));
+        when(pageService.checkProductSizesAvailability(LINK)).thenThrow(new ZaraStoreClosedException("ONLINE 20:00"));
+
+        assertThatFailureIsLoggedWithoutAStackTrace("ONLINE 20:00");
+
+        verify(telegramBot, never()).execute(any());
+        verify(subscriptionService, never()).recordCheck(any(), any());
+    }
+
+    private void assertThatFailureIsLoggedWithoutAStackTrace(final String reason) {
+        scheduler = watchdogScheduler(600_000, 600_000);
         final var appender = new ListAppender<ILoggingEvent>();
         appender.start();
         final var logger = (Logger) LoggerFactory.getLogger(MonitoringScheduler.class);
@@ -1056,7 +1079,7 @@ class MonitoringSchedulerTest {
                 .filteredOn(event -> event.getLevel() == Level.ERROR)
                 .singleElement()
                 .satisfies(event -> {
-                    assertThat(event.getFormattedMessage()).contains(KEY, "page load timed out");
+                    assertThat(event.getFormattedMessage()).contains(KEY, reason);
                     assertThat(event.getThrowableProxy()).isNull();
                 });
     }

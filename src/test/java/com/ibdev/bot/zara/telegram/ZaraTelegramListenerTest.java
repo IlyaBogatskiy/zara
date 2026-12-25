@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.ibdev.bot.zara.cache.ProductCardCache;
 import com.ibdev.bot.zara.client.ProductCard;
 import com.ibdev.bot.zara.client.SizeInfo;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.service.subscription.SubscriptionService;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
@@ -209,6 +210,19 @@ class ZaraTelegramListenerTest {
         sendCallback("CONFIRM");
 
         verify(subscriptionService, timeout(3000)).subscribe(eq(CHAT), eq(loaded), eq(Set.of("S")));
+    }
+
+    /**
+     * A link sent while Zara keeps the store closed gets the reason and advice, not a technical error.
+     */
+    @Test
+    void closedStoreIsExplainedToTheUser() {
+        when(productCardCache.getOrLoad(KEY, LINK)).thenThrow(new ZaraStoreClosedException("ONLINE 20:00"));
+
+        sendText(LINK);
+
+        assertThat(textOf(requests(2).get(1))).contains("закрыла онлайн-магазин", "ONLINE 20:00")
+                .doesNotContain("Ошибка");
     }
 
     @Test

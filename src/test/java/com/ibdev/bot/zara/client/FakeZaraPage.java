@@ -116,6 +116,37 @@ public final class FakeZaraPage {
     }
 
     /**
+     * What the splash page of the closed Montenegrin store said on 2026-12-25, an hour before the sale.
+     */
+    public static final String CLOSED_ANNOUNCEMENT = "SNIŽENJE U ZARI POČINJE DANAS ONLINE 20:00 PRODAVNICE 26.12.";
+
+    /**
+     * The splash page of a closed store ({@code <html id="CLOSE-PAGE">}): no Zara product markup and no
+     * embedded data. Live, its text is drawn by a script shortly after the load, so it is missing from
+     * the first {@code readsBeforeText} reads; a null announcement never appears.
+     */
+    public static WebDriver storeClosedPage(final String announcement, final int readsBeforeText) {
+        final var reads = new AtomicInteger();
+        return mock(WebDriver.class, withSettings()
+                .extraInterfaces(JavascriptExecutor.class)
+                .defaultAnswer(invocation -> switch (invocation.getMethod().getName()) {
+                    case "executeScript" -> {
+                        final String script = invocation.getArgument(0);
+                        if (script.contains("CLOSE-PAGE")) {
+                            yield Boolean.TRUE;
+                        }
+                        if (script.contains("aria-label")) {
+                            yield reads.getAndIncrement() < readsBeforeText ? null : announcement;
+                        }
+                        yield script(invocation, null, null);
+                    }
+                    case "findElements" -> List.of();
+                    case "findElement" -> throw new NoSuchElementException(invocation.getArgument(0).toString());
+                    default -> RETURNS_DEFAULTS.answer(invocation);
+                }));
+    }
+
+    /**
      * A page whose {@code driver.get} hits the page-load timeout, as on 2026-12-21 when Chrome answered
      * "Timed out receiving message from renderer" after the 20 s cap.
      */

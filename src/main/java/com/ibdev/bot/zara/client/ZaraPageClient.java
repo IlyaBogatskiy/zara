@@ -71,6 +71,27 @@ public class ZaraPageClient {
             + " && document.documentElement.innerHTML.indexOf('errors.edgesuite.net') >= 0;";
 
     /**
+     * Whether the document is the splash page of a closed store: {@code <html id="CLOSE-PAGE">} with the
+     * comment {@code itxErrorCode='Store_closed'} (2026-12-25, before the winter sale). Zara redirects
+     * every product link to it, and both marks are there as soon as the page has loaded.
+     */
+    private static final String STORE_CLOSED_SCRIPT = "return document.documentElement.id === 'CLOSE-PAGE'"
+            + " || document.documentElement.innerHTML.indexOf(\"itxErrorCode='Store_closed'\") >= 0;";
+
+    /**
+     * The splash page's text, usually with the opening time: it is drawn as a picture, and the words are
+     * in the picture's {@code aria-label}. Null until the page's script has added it.
+     */
+    private static final String STORE_CLOSED_TEXT_SCRIPT =
+            "var e = document.querySelector('[role=\"img\"][aria-label]');"
+                    + " return e ? e.getAttribute('aria-label').trim() || null : null;";
+
+    /**
+     * How long to wait for the splash page's text. Live it was missing at the load event and there 4 s later.
+     */
+    private static final Duration STORE_CLOSED_TEXT_WAIT = Duration.ofSeconds(4);
+
+    /**
      * The loaded document's Navigation Timing as [response start, DOM ready, load end, resource count],
      * whole ms from navigation start; null when the browser has no navigation entry.
      */
@@ -403,7 +424,8 @@ public class ZaraPageClient {
      * page-load cap was hit ("Timed out receiving message from renderer", 2026-12-21), the driver reported
      * a network error ({@code net::ERR_NAME_NOT_RESOLVED}) or the browser shows its own network error page
      * ({@code <body class="neterror">}, e.g. {@code ERR_CERT_VERIFIER_CHANGED}); with
-     * {@link ZaraBlockedException} when Akamai served its "Access Denied" page instead. Otherwise the
+     * {@link ZaraBlockedException} when Akamai served its "Access Denied" page instead; with
+     * {@link ZaraStoreClosedException} when Zara closed the store and shows a splash page. Otherwise the
      * missing Zara markup would read as outdated selectors and alert the operator. Every load is logged
      * with its stages (see {@link #logLoaded}).
      */
@@ -434,9 +456,29 @@ public class ZaraPageClient {
             log.warn("Akamai refused the browser (Access Denied page) after {} ms: {}", elapsed, link);
             throw new ZaraBlockedException("Akamai answered the browser with its Access Denied page");
         }
+        if (Boolean.TRUE.equals(((JavascriptExecutor) this.webDriver).executeScript(STORE_CLOSED_SCRIPT))) {
+            final var announcement = readStoreClosedText();
+            log.warn("Zara closed the store, splash page instead of {}: {}", link, announcement);
+            throw new ZaraStoreClosedException(announcement);
+        }
         logLoaded(link, elapsed);
         if (elapsed >= this.slowLoad.toMillis()) {
             logSlowestResources(link, elapsed);
+        }
+    }
+
+    /**
+     * The splash page's text, or null when it has not appeared in {@link #STORE_CLOSED_TEXT_WAIT}: the
+     * text only words the alert, the store is closed either way.
+     */
+    private String readStoreClosedText() {
+        try {
+            return new WebDriverWait(this.webDriver, STORE_CLOSED_TEXT_WAIT).until(driver ->
+                    ((JavascriptExecutor) driver).executeScript(STORE_CLOSED_TEXT_SCRIPT) instanceof String text
+                            ? text : null);
+        } catch (final WebDriverException e) {
+            log.debug("The closed store's page has no text: {}", e.getMessage());
+            return null;
         }
     }
 

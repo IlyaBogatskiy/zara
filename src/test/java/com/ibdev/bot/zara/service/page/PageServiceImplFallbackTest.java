@@ -5,6 +5,7 @@ import com.ibdev.bot.zara.client.ProductSnapshot;
 import com.ibdev.bot.zara.client.WebDriverFactory;
 import com.ibdev.bot.zara.client.ZaraApiClient;
 import com.ibdev.bot.zara.client.ZaraBlockedException;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.AdminNotifier;
 import org.junit.jupiter.api.Test;
@@ -163,5 +164,39 @@ class PageServiceImplFallbackTest {
 
         verify(this.admin, times(2)).alert(eq("zara-blocked"), contains("Access Denied"));
         verify(this.admin, never()).alert(eq("selenium-parsing"), anyString());
+    }
+    /**
+     * A closed store is announced once under its own key, with the splash page's text, on both paths.
+     */
+    @Test
+    void closedStoreIsReportedAsClosedNotAsBrokenSelectors() {
+        when(this.api.checkSizesAvailability(anyString())).thenThrow(new ZaraBlockedException("challenge page"));
+        browserShows(FakeZaraPage.storeClosedPage(FakeZaraPage.CLOSED_ANNOUNCEMENT, 0));
+
+        assertThatThrownBy(() -> this.service.checkProductSizesAvailability(LINK))
+                .isInstanceOf(ZaraStoreClosedException.class);
+        assertThatThrownBy(() -> this.service.loadProductCard(LINK)).isInstanceOf(ZaraStoreClosedException.class);
+
+        verify(this.admin, times(2)).alert(eq("store-closed"), contains("ONLINE 20:00"));
+        verify(this.admin, never()).alert(eq("selenium-parsing"), anyString());
+    }
+
+    /**
+     * While the store is closed Zara answers the JSON path with an Akamai challenge. Those failures say
+     * nothing about the API, so they must not add up to an "API degraded" alert.
+     */
+    @Test
+    void closedStoreDoesNotCountAsADegradedApi() {
+        this.properties.getApi().setBreakerTripThreshold(0);
+        this.properties.getApi().setDegradedWindow(3);
+        when(this.api.checkSizesAvailability(anyString())).thenThrow(new ZaraBlockedException("challenge page"));
+        browserShows(FakeZaraPage.storeClosedPage(FakeZaraPage.CLOSED_ANNOUNCEMENT, 0));
+
+        for (int i = 0; i < 6; i++) {
+            assertThatThrownBy(() -> this.service.checkProductSizesAvailability(LINK))
+                    .isInstanceOf(ZaraStoreClosedException.class);
+        }
+
+        verify(this.admin, never()).alert(eq("api-degraded"), anyString());
     }
 }

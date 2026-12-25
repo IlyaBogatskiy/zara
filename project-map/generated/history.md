@@ -4,6 +4,26 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## f6df1f6 2026-12-25 Release 2.1.1: refresh the diagrams, README (4 languages) and CLAUDE.md for the failure-cause alerts and the linked color
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M README.md
+- M pom.xml
+- M project-map/README.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/diagrams/deployment.puml
+- M project-map/diagrams/deployment.svg
+- M project-map/diagrams/monitoring-tick.puml
+- M project-map/diagrams/monitoring-tick.svg
+- M project-map/diagrams/user-flow.puml
+- M project-map/diagrams/user-flow.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/dependencies.txt
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+
 ## 0fe16eb 2026-12-25 JSON path asks Zara for the linked color (v1)
 
 - M CHANGELOG.md

@@ -36,11 +36,9 @@ public class AdminNotifier {
         }
 
         final var now = System.currentTimeMillis();
-        final var last = this.lastAlertAt.get(key);
-        if (last != null && now - last < MIN_INTERVAL_MS) {
+        if (!claimInterval(key, now)) {
             return;
         }
-        this.lastAlertAt.put(key, now);
 
         try {
             this.adminBot.sendText("🔧 " + message);
@@ -48,6 +46,19 @@ public class AdminNotifier {
             this.lastAlertAt.remove(key, now);
             log.error("Failed to deliver admin alert: {}", e.getMessage());
         }
+    }
+
+    /**
+     * Whether this call may send the alert: the previous one is old enough and no other thread took the
+     * turn first. Products are scanned in parallel and fail together, so a plain check-then-put let the
+     * same alert through twice.
+     */
+    private boolean claimInterval(final String key, final long now) {
+        final var last = this.lastAlertAt.get(key);
+        if (last == null) {
+            return this.lastAlertAt.putIfAbsent(key, now) == null;
+        }
+        return now - last >= MIN_INTERVAL_MS && this.lastAlertAt.replace(key, last, now);
     }
 
     /**

@@ -97,11 +97,11 @@ pageService --> apiClient : API first
 pageService --> apiHealth : record ApiOutcome, shouldTryApi()
 pageService --> driverFactory : Selenium fallback driver
 pageService --> pageClient : parse product DOM
-pageService ---> adminNotifier : browser refused by Akamai,\nor selectors broken
+pageService ---> adminNotifier : browser refused by Akamai,\nstore closed, or selectors broken
 apiClient --> zapi : HTTPS GET, HTTP/1.1 + browser headers\n403 / challenge page = ZaraBlockedException\n410 Gone = taken off sale ({"*": false})
 driverFactory --> selenium : create driver
 pageClient --> selenium : drive page
-selenium --> zweb : load page\ntimeout / net::ERR_* = ZaraPageLoadException\nAkamai "Access Denied" page = ZaraBlockedException
+selenium --> zweb : load page\ntimeout / net::ERR_* = ZaraPageLoadException\nAkamai "Access Denied" page = ZaraBlockedException\nclosed-store splash page = ZaraStoreClosedException
 apiClient --> jsonParser : parse page JSON product
 pageClient --> jsonParser : parse embedded viewPayload.product (first)
 pageClient --> dumper : unrecognized DOM (CSS fallback)

@@ -143,6 +143,29 @@ class ZaraPageClientDomTest {
     }
 
     /**
+     * Zara closes the whole online store before a sale and shows a splash page instead of the product
+     * (2026-12-25). The selectors are fine; the splash text says when the store opens again.
+     */
+    @Test
+    void closedStoreIsNotASelectorFailure() {
+        final var client = client(FakeZaraPage.storeClosedPage(FakeZaraPage.CLOSED_ANNOUNCEMENT, 1), Duration.ofMillis(300));
+
+        assertThatThrownBy(() -> client.checkSizesAvailability(LINK))
+                .isInstanceOfSatisfying(ZaraStoreClosedException.class, e ->
+                        assertThat(e.announcement()).isEqualTo(FakeZaraPage.CLOSED_ANNOUNCEMENT));
+        assertThatThrownBy(() -> client.checkSizesAvailabilityViaDom(LINK)).isInstanceOf(ZaraStoreClosedException.class);
+        assertThatThrownBy(() -> client.loadProductCard(LINK)).isInstanceOf(ZaraStoreClosedException.class);
+    }
+
+    @Test
+    void closedStoreIsRecognizedWithoutItsText() {
+        final var client = client(FakeZaraPage.storeClosedPage(null, 0), Duration.ofMillis(300));
+
+        assertThatThrownBy(() -> client.checkSizesAvailability(LINK))
+                .isInstanceOfSatisfying(ZaraStoreClosedException.class, e -> assertThat(e.announcement()).isNull());
+    }
+
+    /**
      * Every page load logs how long it took and where the time went, from the browser's own Navigation
      * Timing, so a slow tick can be traced to the server response, the page's scripts or its resources.
      */

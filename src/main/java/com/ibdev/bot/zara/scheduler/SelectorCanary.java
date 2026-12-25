@@ -5,6 +5,7 @@ import com.ibdev.bot.zara.client.ZaraApiClient;
 import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.client.ZaraPageClient;
 import com.ibdev.bot.zara.client.ZaraPageLoadException;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.client.WebDriverFactory;
 import com.ibdev.bot.zara.notify.AdminNotifier;
@@ -73,7 +74,7 @@ public class SelectorCanary {
             final Map<String, Boolean> viaSelenium;
             try {
                 viaSelenium = pageClient.checkSizesAvailabilityViaDom(ref.link()).sizes();
-            } catch (final ZaraPageLoadException | ZaraBlockedException e) {
+            } catch (final ZaraPageLoadException | ZaraBlockedException | ZaraStoreClosedException e) {
                 log.warn("Canary: the browser did not get the product page, selectors not checked this run: {}",
                         e.getMessage());
                 return;

@@ -20,6 +20,9 @@ executor -> cache : getOrLoad(productKey, link)
 alt cache miss (concurrent loads of one key coalesce)
   cache -> page : loadProductCard(link)\n(API with the link's color first, Selenium fallback)
 end
+opt store closed before a sale (ZaraStoreClosedException)
+  executor -> tg : "Zara временно закрыла онлайн-магазин" + the splash page's text, stop
+end
 cache --> executor : ProductCard (full size lineup + price)
 executor -> sessions : lastCard, clear selection
 alt product unavailable (VIEW SIMILAR, "*" sentinel)

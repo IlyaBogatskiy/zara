@@ -126,6 +126,16 @@ class SelectorCanaryTest {
         verify(admin, never()).alert(anyString(), anyString());
     }
 
+    /**
+     * The splash page of a store closed before a sale has no product to check the selectors on.
+     */
+    @Test
+    void closedStoreIsNotReportedAsBrokenSelectors() {
+        runCanaryInBrowser(FakeZaraPage.storeClosedPage(FakeZaraPage.CLOSED_ANNOUNCEMENT, 0));
+
+        verify(admin, never()).alert(anyString(), anyString());
+    }
+
     private void runCanaryInBrowser(final WebDriver driver) {
         when(subscriptions.activeProductKeys()).thenReturn(Set.of("04938325"));
         when(subscriptions.getProductRef("04938325")).thenReturn(new SubscriptionService.ProductRef(LINK, "polo"));

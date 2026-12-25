@@ -3,6 +3,7 @@ package com.ibdev.bot.zara.telegram;
 import com.ibdev.bot.zara.cache.ProductCardCache;
 import com.ibdev.bot.zara.client.ProductCard;
 import com.ibdev.bot.zara.client.SizeInfo;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.notify.UserNotifier;
 import com.ibdev.bot.zara.service.subscription.SubscriptionService;
 import com.ibdev.bot.zara.storage.model.SubscriptionMode;
@@ -186,6 +187,9 @@ public class ZaraTelegramListener {
                             + "\n\nХотите начать отслеживать? Выберите:",
                     trackOrCancelKeyboard()
             );
+        } catch (final ZaraStoreClosedException e) {
+            log.warn("{}", e.getMessage());
+            send(chatId, storeClosedText(e), null);
         } catch (Exception e) {
             send(chatId, "Ошибка при получении товара: " + safe(e), null);
         }
@@ -493,6 +497,9 @@ public class ZaraTelegramListener {
                     "✅ Продолжаю отслеживать размеры: " + missing + "\n\n" + card.getName(),
                     null
             );
+        } catch (final ZaraStoreClosedException e) {
+            log.warn("{}", e.getMessage());
+            send(chatId, storeClosedText(e), null);
         } catch (final Exception e) {
             send(chatId, "Ошибка при настройке отслеживания: " + safe(e), null);
         }
@@ -906,6 +913,12 @@ public class ZaraTelegramListener {
 
     private String normalizeSize(String s) {
         return s.replaceAll("\\s+", "").toUpperCase();
+    }
+
+    private String storeClosedText(final ZaraStoreClosedException e) {
+        return "🛍 Zara временно закрыла онлайн-магазин — так бывает перед распродажей. "
+                + "Попробуйте ещё раз, когда он откроется."
+                + (e.announcement() == null ? "" : "\n\nТекст на сайте: " + e.announcement());
     }
 
     private String safe(Exception e) {

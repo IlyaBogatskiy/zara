@@ -40,6 +40,7 @@ Packages are relative to `com.ibdev.bot.zara`. Each entry is one source file wit
 - `ZaraPageClient`
 - `ZaraPageLoadException`: The browser could not load the product page at all and shows its own network error page (for example ERR_CERT_VERIFIER_CHANGED).
 - `ZaraParsingException`: The Zara page loaded but its structure was not recognized — almost certainly the CSS selectors or the markup changed.
+- `ZaraStoreClosedException`: Zara closed the country's online store and shows a splash page on every address instead of the product, as in the hour before the winter sale of 2026-12-25.
 
 ### config
 

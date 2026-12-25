@@ -4,6 +4,7 @@ import com.ibdev.bot.zara.client.PriceInfo;
 import com.ibdev.bot.zara.client.ProductSnapshot;
 import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.client.ZaraPageLoadException;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.notify.AdminNotifier;
 import com.ibdev.bot.zara.notify.NotifyEvent;
@@ -262,8 +263,8 @@ public class MonitoringScheduler {
 
     /**
      * One product's scan into a fresh local report map. Exceptions are contained here so a single
-     * failing product never breaks the tick — or the other parallel scans. A page that did not load or
-     * was refused by Akamai is logged without a stack trace: the message says it all, and the trace
+     * failing product never breaks the tick — or the other parallel scans. A page that did not load,
+     * was refused by Akamai or belongs to a closed store is logged without a stack trace: the message says it all, and the trace
      * carries a new Selenium session id every time, which keeps the log digest from folding repeats
      * (5.9 MB on 2026-12-25). Pages that did not load are counted in {@code loadFailures} for
      * {@link #alertOnSlowTick}.
@@ -276,7 +277,7 @@ public class MonitoringScheduler {
         } catch (final ZaraPageLoadException e) {
             loadFailures.incrementAndGet();
             log.error("Monitoring failed for productKey {}: {}", productKey, e.getMessage());
-        } catch (final ZaraBlockedException e) {
+        } catch (final ZaraBlockedException | ZaraStoreClosedException e) {
             log.error("Monitoring failed for productKey {}: {}", productKey, e.getMessage());
         } catch (final Exception e) {
             log.error("Monitoring failed for productKey {}: {}", productKey, e.getMessage(), e);

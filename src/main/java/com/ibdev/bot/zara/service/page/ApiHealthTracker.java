@@ -49,6 +49,17 @@ public class ApiHealthTracker {
     }
 
     /**
+     * Empties the alert window. While Zara keeps the store closed it answers the API with an Akamai
+     * challenge (2026-12-25); those failures say nothing about the API's health. The circuit breaker is
+     * left alone: skipping the API is still right, and it re-probes by itself.
+     */
+    public void forgetRecentOutcomes() {
+        synchronized (this.window) {
+            this.window.clear();
+        }
+    }
+
+    /**
      * Circuit breaker: whether the API is worth trying right now. Open (in cooldown after repeated
      * failures) → false, so the caller goes straight to Selenium and monitoring never stalls. When the
      * cooldown has elapsed it returns true again for a single re-probe. Disabled → always true.

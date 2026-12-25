@@ -10,6 +10,13 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.ArrayList;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -75,6 +82,48 @@ class AdminNotifierTest {
         notifier.alert("k", "selectors broke");
 
         verify(telegramBot, times(2)).execute(any(SendMessage.class));
+    }
+
+    /**
+     * Products are scanned in parallel, so several threads raise the same alert at the same moment
+     * (2026-12-25: "selenium-parsing" arrived twice). Only one of them may send it. The threads meet in
+     * {@code isEnabled()}, the last step before the throttle, to hit that moment reliably.
+     */
+    @Test
+    void sameAlertFromParallelScansIsSentOnce() throws Exception {
+        final var threads = 4;
+        final var rounds = 500;
+        final var meetingPoint = new CyclicBarrier(threads);
+        final var sent = new AtomicInteger();
+        final var adminBot = mock(AdminBot.class, invocation -> switch (invocation.getMethod().getName()) {
+            case "isEnabled" -> {
+                meetingPoint.await(10, TimeUnit.SECONDS);
+                yield true;
+            }
+            case "sendText" -> {
+                sent.incrementAndGet();
+                yield null;
+            }
+            default -> null;
+        });
+        final var notifier = new AdminNotifier(adminBot, recentEvents);
+
+        try (var pool = Executors.newFixedThreadPool(threads)) {
+            final var scans = new ArrayList<Future<?>>();
+            for (int t = 0; t < threads; t++) {
+                scans.add(pool.submit(() -> {
+                    for (int round = 0; round < rounds; round++) {
+                        notifier.alert("k" + round, "selectors broke");
+                    }
+                    return null;
+                }));
+            }
+            for (final var scan : scans) {
+                scan.get(30, TimeUnit.SECONDS);
+            }
+        }
+
+        assertThat(sent).hasValue(rounds);
     }
 
     @Test

@@ -5,6 +5,7 @@ import com.ibdev.bot.zara.client.ZaraPageClient;
 import com.ibdev.bot.zara.config.ZaraProperties;
 import com.ibdev.bot.zara.client.ZaraBlockedException;
 import com.ibdev.bot.zara.client.ZaraParsingException;
+import com.ibdev.bot.zara.client.ZaraStoreClosedException;
 import com.ibdev.bot.zara.client.WebDriverFactory;
 import com.ibdev.bot.zara.client.ProductCard;
 import com.ibdev.bot.zara.client.ProductSnapshot;
@@ -56,6 +57,9 @@ public class PageServiceImpl implements PageService {
         } catch (final ZaraBlockedException e) {
             alertBrowserBlocked(link, e);
             throw e;
+        } catch (final ZaraStoreClosedException e) {
+            reportStoreClosed(e);
+            throw e;
         } catch (final ZaraParsingException e) {
             this.adminNotifier.alert("selenium-parsing",
                     "Selenium-парсинг карточки сломан: " + e.getMessage() + "\nСсылка: " + link);
@@ -96,6 +100,9 @@ public class PageServiceImpl implements PageService {
         } catch (final ZaraBlockedException e) {
             alertBrowserBlocked(link, e);
             throw e;
+        } catch (final ZaraStoreClosedException e) {
+            reportStoreClosed(e);
+            throw e;
         } catch (final ZaraParsingException e) {
             this.adminNotifier.alert("selenium-parsing",
                     "Selenium-проверка наличия сломана: " + e.getMessage() + "\nСсылка: " + link);
@@ -103,6 +110,19 @@ public class PageServiceImpl implements PageService {
         } finally {
             driver.quit();
         }
+    }
+
+    /**
+     * One alert for the whole closure, without the product link: it concerns every product, and equal
+     * messages fold in the log digest. The JSON failures it caused are forgotten, see
+     * {@link ApiHealthTracker#forgetRecentOutcomes()}.
+     */
+    private void reportStoreClosed(final ZaraStoreClosedException e) {
+        this.apiHealthTracker.forgetRecentOutcomes();
+        this.adminNotifier.alert("store-closed",
+                "🛍 Zara закрыла онлайн-магазин — так бывает перед распродажей. Товары пока не проверяются, "
+                        + "подписки сохранены, проверки возобновятся сами после открытия."
+                        + (e.announcement() == null ? "" : "\nТекст на сайте: " + e.announcement()));
     }
 
     /**
