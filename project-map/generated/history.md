@@ -4,6 +4,33 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## 5658c45 2026-12-25 Admin alerts name the real cause of a failure: lost connection, Akamai refusal or broken selectors
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/diagrams/monitoring-tick.puml
+- M project-map/diagrams/monitoring-tick.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraBlockedException.java
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/MonitoringScheduler.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/SelectorCanary.java
+- M src/main/java/com/ibdev/bot/zara/service/page/ApiHealthTracker.java
+- A src/main/java/com/ibdev/bot/zara/service/page/ApiOutcome.java
+- M src/main/java/com/ibdev/bot/zara/service/page/PageServiceImpl.java
+- M src/test/java/com/ibdev/bot/zara/client/FakeZaraPage.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraPageClientDomTest.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/MonitoringSchedulerTest.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/SelectorCanaryTest.java
+- M src/test/java/com/ibdev/bot/zara/service/page/ApiHealthTrackerTest.java
+- A src/test/java/com/ibdev/bot/zara/service/page/ApiOutcomeTest.java
+- M src/test/java/com/ibdev/bot/zara/service/page/PageServiceImplFallbackTest.java
+
 ## 2e96720 2026-12-22 Add a manual GitHub Actions probe of Zara's product page JSON from a datacenter IP
 
 - A .github/workflows/zara-datacenter-probe.yml

@@ -32,7 +32,7 @@ class ZaraApiClientProductPageTest {
     private static final String COLOR_PRODUCT_ID = "618972876";
     private static final String PAGE = "https://www.zara.com/me/en/combined-lace-midi-dress-p08613999.html";
     private static final String LINK = PAGE + "?v1=" + COLOR_PRODUCT_ID;
-    private static final String ENDPOINT = PAGE + "?ajax=true";
+    private static final String ENDPOINT = LINK + "&ajax=true";
 
     private final RestClient.Builder builder = RestClient.builder();
     private final MockRestServiceServer server = MockRestServiceServer.bindTo(this.builder).build();
@@ -93,7 +93,7 @@ class ZaraApiClientProductPageTest {
      */
     @Test
     void linkWithoutColorParamUsesTheOnlyColor() throws Exception {
-        this.server.expect(ExpectedCount.once(), requestTo(ENDPOINT))
+        this.server.expect(ExpectedCount.once(), requestTo(PAGE + "?ajax=true"))
                 .andRespond(withSuccess(fixture(), MediaType.APPLICATION_JSON));
 
         final var snapshot = this.client.checkSizesAvailability(PAGE);
@@ -104,7 +104,7 @@ class ZaraApiClientProductPageTest {
     }
 
     /**
-     * The request always goes to www.zara.com with only the link's path: a link pointing elsewhere must
+     * The request always goes to www.zara.com with only the link's path and color: a link pointing elsewhere must
      * not make the bot fetch an arbitrary host.
      */
     @Test
@@ -180,6 +180,17 @@ class ZaraApiClientProductPageTest {
 
         assertThat(url1).startsWith(ENDPOINT + "&_=");
         assertThat(url1).isNotEqualTo(url2);
+    }
+
+    /**
+     * Zara answers with the default color unless asked for one: without {@code v1} three of the five
+     * products monitored on 2026-12-25 came back in another color, so each check read as "no data" and
+     * went to Selenium. The other link params (sharing tags) stay out, and so does a malformed color.
+     */
+    @Test
+    void buildEndpointAsksForTheLinkedColorOnly() {
+        assertThat(this.client.buildEndpoint(LINK + "&utm_campaign=productShare")).isEqualTo(ENDPOINT);
+        assertThat(this.client.buildEndpoint(PAGE + "?v1=12%23x")).isEqualTo(PAGE + "?ajax=true");
     }
 
     @Test

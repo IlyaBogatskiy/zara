@@ -40,6 +40,8 @@ public class ZaraApiClient {
      */
     private static final Pattern PRODUCT_PAGE_PATH = Pattern.compile("^/[a-z]{2}/[a-z]{2}/[^/]+\\.html$");
 
+    private static final Pattern COLOR_ID = Pattern.compile("^\\d+$");
+
     /**
      * Substrings that only an Akamai bot-challenge page contains, never the product JSON.
      */
@@ -87,8 +89,9 @@ public class ZaraApiClient {
     }
 
     /**
-     * The product page JSON URL: always on www.zara.com with only the link's path, so a link to another
-     * host never makes the bot fetch it; null when the link is not a store product page. A unique
+     * The product page JSON URL: always on www.zara.com with only the link's path and color, so a link
+     * to another host never makes the bot fetch it; null when the link is not a store product page. The
+     * color ({@code v1}) matters: without it Zara answers with the product's default color. A unique
      * cache-bust param (when {@code api.cache-bust} is on) keeps Akamai's edge cache from serving stale
      * availability — the fix for late restock alerts. The seq is seeded from wall-clock so it stays
      * unique across restarts too.
@@ -99,7 +102,9 @@ public class ZaraApiClient {
             log.info("Link {} is not a Zara store product page, Zara API not applicable.", link);
             return null;
         }
-        final var endpoint = "https://www.zara.com" + path + "?ajax=true";
+        final var color = colorProductId(link);
+        final var colorParam = color != null && COLOR_ID.matcher(color).matches() ? "v1=" + color + "&" : "";
+        final var endpoint = "https://www.zara.com" + path + "?" + colorParam + "ajax=true";
         if (this.properties.getApi().isCacheBust()) {
             return endpoint + "&_=" + this.cacheBustSeq.incrementAndGet();
         }
