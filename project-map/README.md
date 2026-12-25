@@ -32,7 +32,7 @@ Generated files say "Do not edit by hand": the next commit overwrites them. The 
 | Diagram | Shows |
 |---|---|
 | [architecture](diagrams/architecture.svg) | Packages, key classes, real calls between them, and the external systems (Telegram, the Zara API behind Akamai, Selenium, PostgreSQL) |
-| [monitoring-tick](diagrams/monitoring-tick.svg) | One `MonitoringScheduler` tick: parallel scan, API first with the circuit breaker (a 403 or Akamai challenge page is a block, not retried) and Selenium fallback (embedded page data first, CSS selectors last; a page that did not load or was refused skips the product), admin alerts by cause, debounce, burst-confirm, one report per chat, 429 retry |
+| [monitoring-tick](diagrams/monitoring-tick.svg) | One `MonitoringScheduler` tick: parallel scan, API first with the circuit breaker (a 403 or Akamai challenge page is a block, not retried) and Selenium fallback (embedded page data first, CSS selectors last; a page that did not load, was refused or belongs to a closed store skips the product), admin alerts by cause, debounce, burst-confirm, one report per chat, 429 retry |
 | [user-flow](diagrams/user-flow.svg) | Link → card load → full-lineup size picker (🟢 in stock, 🔴 out, 🟡 coming soon) → subscribe; the stateless subscriptions menu; report buttons → toast and removal of that item's buttons |
 | [subscription-states](diagrams/subscription-states.svg) | One tracked size: the `AWAIT_RESTOCK`/`WATCH_IN_STOCK`/closed row states, and the in-memory confirmed availability with debounce and quarantine |
 | [data-model](diagrams/data-model.svg) | The `products` and `subscriptions` tables from the JPA entities, plus the legacy tables |

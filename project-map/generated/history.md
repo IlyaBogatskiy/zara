@@ -4,6 +4,36 @@
 
 Commits up to the parent of the commit containing this file. Release notes: [CHANGELOG.md](../../CHANGELOG.md).
 
+## f466e6d 2026-12-25 Recognize a store closed before a sale and send each admin alert once
+
+- M CHANGELOG.md
+- M CLAUDE.md
+- M project-map/diagrams/architecture.puml
+- M project-map/diagrams/architecture.svg
+- M project-map/diagrams/monitoring-tick.puml
+- M project-map/diagrams/monitoring-tick.svg
+- M project-map/diagrams/user-flow.puml
+- M project-map/diagrams/user-flow.svg
+- M project-map/generated/coverage.md
+- M project-map/generated/history.md
+- M project-map/generated/status.md
+- M project-map/generated/structure.md
+- M src/main/java/com/ibdev/bot/zara/client/ZaraPageClient.java
+- A src/main/java/com/ibdev/bot/zara/client/ZaraStoreClosedException.java
+- M src/main/java/com/ibdev/bot/zara/notify/AdminNotifier.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/MonitoringScheduler.java
+- M src/main/java/com/ibdev/bot/zara/scheduler/SelectorCanary.java
+- M src/main/java/com/ibdev/bot/zara/service/page/ApiHealthTracker.java
+- M src/main/java/com/ibdev/bot/zara/service/page/PageServiceImpl.java
+- M src/main/java/com/ibdev/bot/zara/telegram/ZaraTelegramListener.java
+- M src/test/java/com/ibdev/bot/zara/client/FakeZaraPage.java
+- M src/test/java/com/ibdev/bot/zara/client/ZaraPageClientDomTest.java
+- M src/test/java/com/ibdev/bot/zara/notify/AdminNotifierTest.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/MonitoringSchedulerTest.java
+- M src/test/java/com/ibdev/bot/zara/scheduler/SelectorCanaryTest.java
+- M src/test/java/com/ibdev/bot/zara/service/page/PageServiceImplFallbackTest.java
+- M src/test/java/com/ibdev/bot/zara/telegram/ZaraTelegramListenerTest.java
+
 ## f6df1f6 2026-12-25 Release 2.1.1: refresh the diagrams, README (4 languages) and CLAUDE.md for the failure-cause alerts and the linked color
 
 - M CHANGELOG.md

@@ -1,4 +1,4 @@
-com.ibdev.bot:zara:jar:2.1.1
+com.ibdev.bot:zara:jar:2.1.2
 +- org.springframework.boot:spring-boot-starter-web:jar:4.2.1:compile
 |  +- org.springframework.boot:spring-boot-starter-jackson:jar:4.2.1:compile
 |  |  \- org.springframework.boot:spring-boot-jackson:jar:4.2.1:compile
